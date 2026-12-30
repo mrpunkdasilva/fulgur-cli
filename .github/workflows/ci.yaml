@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Vet, Test, Build & Docs Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Block committed .env files
+        run: |
+          ENV_FILES=$(git ls-files | grep -E '(^|/)\.env($|\.)' | grep -vE '\.env\.example$' || true)
+          if [ -n "$ENV_FILES" ]; then
+            echo "Error: committed .env file(s) detected:"
+            echo "$ENV_FILES"
+            exit 1
+          fi
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test -v ./...
+
+      - name: Build
+        run: go build -o bin/fulgur .
+
+      - name: Validate Writerside XML and ds.tree coverage
+        run: |
+          python3 - <<'PY'
+          import pathlib, xml.etree.ElementTree as ET
+
+          root = pathlib.Path("spec/docs/Writerside")
+          for rel in ["writerside.cfg", "ds.tree", "c.list", "v.list", "cfg/buildprofiles.xml", "cfg/glossary.xml", "redirection-rules.xml"]:
+              ET.parse(root / rel)
+          topics = {p.name for p in (root / "topics").rglob("*.md")}
+          tree = ET.parse(root / "ds.tree").getroot()
+          in_tree = {el.attrib["topic"] for el in tree.iter("toc-element") if "topic" in el.attrib}
+          missing = sorted(in_tree - topics)
+          if missing:
+              raise SystemExit(f"Missing topics in {root}: {missing}")
+          print(f"{root}: XML OK ({len(topics)} topics)")
+          PY
