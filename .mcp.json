@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "fulgur": {
+      "command": "fulgur",
+      "args": ["mcp"]
+    }
+  }
+}
