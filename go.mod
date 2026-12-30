@@ -1,4 +1,4 @@
-module github.com/mrpunkdasilva/opala-consultoria/fulgur
+module github.com/mrpunkdasilva/fulgur
 
 go 1.23.8
 

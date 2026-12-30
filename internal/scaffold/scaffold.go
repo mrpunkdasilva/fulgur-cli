@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mrpunkdasilva/opala-consultoria/fulgur/internal/workspace"
+	"github.com/mrpunkdasilva/fulgur/internal/workspace"
 )
 
 // ProjectOptions configures NewProject scaffolding.

@@ -10,11 +10,11 @@ import (
 	"io"
 	"strings"
 
-	"github.com/mrpunkdasilva/opala-consultoria/fulgur/internal/checks"
-	"github.com/mrpunkdasilva/opala-consultoria/fulgur/internal/ghlabels"
-	"github.com/mrpunkdasilva/opala-consultoria/fulgur/internal/scaffold"
-	"github.com/mrpunkdasilva/opala-consultoria/fulgur/internal/status"
-	"github.com/mrpunkdasilva/opala-consultoria/fulgur/internal/workspace"
+	"github.com/mrpunkdasilva/fulgur/internal/checks"
+	"github.com/mrpunkdasilva/fulgur/internal/ghlabels"
+	"github.com/mrpunkdasilva/fulgur/internal/scaffold"
+	"github.com/mrpunkdasilva/fulgur/internal/status"
+	"github.com/mrpunkdasilva/fulgur/internal/workspace"
 )
 
 const protocolVersion = "2024-11-05"

@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/mrpunkdasilva/opala-consultoria/fulgur/internal/workspace"
+	"github.com/mrpunkdasilva/fulgur/internal/workspace"
 	"github.com/spf13/cobra"
 )
 

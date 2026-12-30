@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/mrpunkdasilva/opala-consultoria/fulgur/cmd"
+	"github.com/mrpunkdasilva/fulgur/cmd"
 )
 
 func main() {

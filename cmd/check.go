@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/mrpunkdasilva/opala-consultoria/fulgur/internal/checks"
+	"github.com/mrpunkdasilva/fulgur/internal/checks"
 	"github.com/spf13/cobra"
 )
 

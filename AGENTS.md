@@ -4,7 +4,7 @@
 
 ## 1. Stack & Layout
 
-- **Language**: Go `1.23.8` (`github.com/mrpunkdasilva/fulgur`, module currently `github.com/mrpunkdasilva/opala-consultoria/fulgur` — keep consistent across imports).
+- **Language**: Go `1.23.8` (`github.com/mrpunkdasilva/fulgur`, module currently `github.com/mrpunkdasilva/fulgur` — keep consistent across imports).
 - **CLI framework**: `github.com/spf13/cobra` (`cmd/`).
 - **Core logic**: pure Go packages under `internal/`:
   - `internal/workspace/` — root auto-discovery, `kebab-case`, `PascalCase`, accent-folding slugifier.

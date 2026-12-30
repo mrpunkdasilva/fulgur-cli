@@ -3,7 +3,7 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/mrpunkdasilva/opala-consultoria/fulgur/internal/scaffold"
+	"github.com/mrpunkdasilva/fulgur/internal/scaffold"
 	"github.com/spf13/cobra"
 )
 
