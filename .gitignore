@@ -1,0 +1,15 @@
+# Binaries & build artifacts
+fulgur
+bin/
+dist/
+coverage.out
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
