@@ -33,7 +33,8 @@ jobs:
             GOARCH="${target#*/}"
             OUT="dist/fulgur_${GOOS}_${GOARCH}"
             echo "Building ${target}..."
-            CGO_ENABLED=0 GOOS="$GOOS" GOARCH="$GOARCH" go build -ldflags="-s -w" -o "$OUT/fulgur" .
+            VER="${GITHUB_REF_NAME:-v0.1.0}"
+            CGO_ENABLED=0 GOOS="$GOOS" GOARCH="$GOARCH" go build -ldflags="-s -w -X github.com/mrpunkdasilva/fulgur/cmd.Version=${VER}" -o "$OUT/fulgur" .
             tar -czf "dist/fulgur_${GOOS}_${GOARCH}.tar.gz" -C "$OUT" fulgur
             rm -rf "$OUT"
           done

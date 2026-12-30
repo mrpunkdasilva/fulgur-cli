@@ -10,15 +10,20 @@ import (
 	"github.com/spf13/cobra"
 )
 
+// Version is the semantic version reported by `fulgur --version`.
+// Overridden at release build time via -ldflags.
+var Version = "0.1.0"
+
 var (
 	flagRoot string
 	flagJSON bool
 )
 
 var rootCmd = &cobra.Command{
-	Use:   "fulgur",
-	Short: "Fulgur — Opala Consultoria CLI & MCP server",
-	Long:  "Fulgur unifies Opala Consultoria scaffolding, policy gates, Sprint status, GitHub labels, and a built-in stdio MCP server for AI agents.",
+	Use:     "fulgur",
+	Version: Version,
+	Short:   "Fulgur — Opala Consultoria CLI & MCP server",
+	Long:    "Fulgur unifies Opala Consultoria scaffolding, policy gates, Sprint status, GitHub labels, and a built-in stdio MCP server for AI agents.",
 }
 
 // Execute runs the root Cobra command.
@@ -27,6 +32,7 @@ func Execute() error {
 }
 
 func init() {
+	rootCmd.Version = Version
 	rootCmd.PersistentFlags().StringVar(&flagRoot, "root", "", "Path to opala-consultoria root (auto-detected if omitted)")
 	rootCmd.PersistentFlags().BoolVar(&flagJSON, "json", false, "Output machine-readable JSON")
 }
