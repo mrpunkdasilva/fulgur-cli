@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE instance-profile
+        SYSTEM "https://resources.jetbrains.com/writerside/1.0/product-profile.dtd">
+
+<instance-profile id="ds"
+                 name="Fulgur Docs"
+                 start-page="Introduction.md">
+    <toc-element topic="Introduction.md"/>
+    <toc-element topic="CLI-Guide.md"/>
+    <toc-element topic="MCP-Guide.md"/>
+    <toc-element topic="Skills-Guide.md"/>
+    <toc-element topic="Architecture.md"/>
+    <toc-element topic="Testing-and-CI.md"/>
+    <toc-element toc-title="Standards">
+        <toc-element topic="Git-Branching-Strategy.md"/>
+        <toc-element topic="PR-Code-Review-Guidelines.md"/>
+        <toc-element topic="Contributing-Guide.md"/>
+        <toc-element topic="Security-Guidelines.md"/>
+    </toc-element>
+</instance-profile>
