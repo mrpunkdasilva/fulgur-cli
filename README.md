@@ -17,6 +17,19 @@ Named after *Fulgurite* (glass formed when lightning strikes sand), **Fulgur** r
 
 ## Installation
 
+### One-line install (Linux / macOS)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/mrpunkdasilva/fulgur/main/install.sh | sh
+```
+
+The installer automatically:
+- Downloads the prebuilt binary from the latest GitHub Release (or falls back to `go install github.com/mrpunkdasilva/fulgur@latest` if Go is installed).
+- Places/symlinks `fulgur` in `~/.local/bin/fulgur` (override with `FULGUR_INSTALL_DIR`).
+- Adds `~/.local/bin` to `~/.zshrc` / `~/.bashrc` when missing.
+
+### From source
+
 ```bash
 git clone git@github.com:mrpunkdasilva/fulgur.git
 cd fulgur
@@ -24,7 +37,7 @@ make pr-check   # runs go vet, go test, and go build
 make install    # installs fulgur into $(go env GOPATH)/bin
 ```
 
-Ensure `$(go env GOPATH)/bin` is on your `PATH`.
+Ensure `$(go env GOPATH)/bin` (or `~/.local/bin`) is on your `PATH`.
 
 ---
 

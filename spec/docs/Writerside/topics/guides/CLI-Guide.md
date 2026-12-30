@@ -2,6 +2,14 @@
 
 ## 1. Installation
 
+### One-line installer (Linux / macOS)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/mrpunkdasilva/fulgur/main/install.sh | sh
+```
+
+### Via Go or local clone
+
 Requires Go `1.23+`:
 
 ```bash
@@ -10,7 +18,7 @@ go install github.com/mrpunkdasilva/fulgur@latest
 make install
 ```
 
-Ensure `$(go env GOPATH)/bin` is on your `PATH`.
+Ensure `~/.local/bin` (or `$(go env GOPATH)/bin`) is on your `PATH`.
 
 ## 2. Global Flags
 
