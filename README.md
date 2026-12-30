@@ -1,7 +1,5 @@
 # Fulgur
 
-**Fast Go CLI and built-in stdio MCP server for Opala Consultoria.**
-
 Named after *Fulgurite* (glass formed when lightning strikes sand), **Fulgur** replaces ad-hoc shell scripts with a single, tested, cross-platform binary designed for both humans and AI agents.
 
 ---
