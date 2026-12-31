@@ -11,7 +11,8 @@ permissions:
   id-token: write
 
 env:
-  INSTANCE: 'spec/docs/Writerside/ds'
+  INSTANCE: 'Writerside/ds'
+  DOCS_DIR: 'spec/docs'
   DOCKER_VERSION: '2025.04.8412'
   # IS_GROUP: 'true'  # Uncomment to build a group
 
@@ -46,6 +47,9 @@ jobs:
           echo "ALGOLIA_ARTIFACT=$ALGOLIA_ARTIFACT" >> $GITHUB_ENV
           echo "artifact=$ARTIFACT" >> $GITHUB_OUTPUT
           echo "algolia_artifact=$ALGOLIA_ARTIFACT" >> $GITHUB_OUTPUT
+
+      - name: Link Writerside module at workspace root
+        run: ln -s "${{ env.DOCS_DIR }}/Writerside" Writerside
 
       - name: Build docs using Writerside Docker builder
         uses: JetBrains/writerside-github-action@v4
