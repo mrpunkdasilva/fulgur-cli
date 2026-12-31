@@ -1,6 +1,12 @@
-# Fulgur
+<p align="center">
+  <img src="fulgur.png" alt="Lady Fulgur — Storm-Glass Artificer" width="420">
+</p>
 
-**Steampunk Dark Fantasy CLI, interactive TUI, and built-in stdio MCP server for Opala Consultoria.**
+<h1 align="center">Fulgur</h1>
+
+<p align="center">
+  <strong>Steampunk Dark Fantasy CLI, interactive TUI, and built-in stdio MCP server for Opala Consultoria.</strong>
+</p>
 
 Named after *Fulgurite* (glass formed when lightning strikes sand), **Fulgur** replaces ad-hoc shell scripts with a single, tested, cross-platform binary designed for both humans and AI agents.
 
