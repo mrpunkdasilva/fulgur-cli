@@ -12,6 +12,7 @@ import (
 
 	"github.com/mrpunkdasilva/fulgur/internal/checks"
 	"github.com/mrpunkdasilva/fulgur/internal/ghlabels"
+	"github.com/mrpunkdasilva/fulgur/internal/inspector"
 	"github.com/mrpunkdasilva/fulgur/internal/scaffold"
 	"github.com/mrpunkdasilva/fulgur/internal/status"
 	"github.com/mrpunkdasilva/fulgur/internal/workspace"
@@ -383,6 +384,70 @@ func (s *Server) registerTools() {
 				return nil, err
 			}
 			return map[string]any{"applied": len(logs), "logs": logs}, nil
+		},
+	})
+
+	s.addTool(toolSpec{
+		Name:        "opala_inspect_project",
+		Description: "Inspect a project's detected stack, Ametista version, Git state, spec completeness, ADRs, and [to confirm] count.",
+		InputSchema: schema(map[string]any{
+			"project": prop("string", "Project directory path"),
+		}, "project"),
+		Handler: func(_ string, raw json.RawMessage) (any, error) {
+			var args struct {
+				Project string `json:"project"`
+			}
+			if err := decodeArgs(raw, &args); err != nil {
+				return nil, err
+			}
+			return inspector.InspectProject(args.Project), nil
+		},
+	})
+
+	s.addTool(toolSpec{
+		Name:        "opala_check_doctor",
+		Description: "Run full Spec, Writerside XML/TOC, [to confirm], and Git hygiene health check on a project directory.",
+		InputSchema: schema(map[string]any{
+			"project": prop("string", "Project directory path"),
+		}, "project"),
+		Handler: func(_ string, raw json.RawMessage) (any, error) {
+			var args struct {
+				Project string `json:"project"`
+			}
+			if err := decodeArgs(raw, &args); err != nil {
+				return nil, err
+			}
+			return checks.CheckProjectDoctor(args.Project)
+		},
+	})
+
+	s.addTool(toolSpec{
+		Name:        "opala_fleet_audit",
+		Description: "Audit every active project under projects/ across Ametista compliance, Secrets hygiene, Spec completeness, and Git status.",
+		InputSchema: schema(map[string]any{}),
+		Handler: func(root string, _ json.RawMessage) (any, error) {
+			return checks.FleetAudit(root)
+		},
+	})
+
+	s.addTool(toolSpec{
+		Name:        "opala_bootstrap_specs",
+		Description: "Non-destructively backfill missing AGENTS.md, Makefile, and spec/** templates into an existing project.",
+		InputSchema: schema(map[string]any{
+			"project": prop("string", "Project directory path"),
+			"dryRun":  prop("boolean", "Preview missing files without writing"),
+		}, "project"),
+		Handler: func(root string, raw json.RawMessage) (any, error) {
+			var opts scaffold.BootstrapSpecsOptions
+			if err := decodeArgs(raw, &opts); err != nil {
+				return nil, err
+			}
+			opts.Root = root
+			added, err := scaffold.BootstrapSpecs(opts)
+			if err != nil {
+				return nil, err
+			}
+			return map[string]any{"added": added, "count": len(added), "dryRun": opts.DryRun}, nil
 		},
 	})
 }

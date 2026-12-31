@@ -4,13 +4,14 @@ import (
 	"fmt"
 
 	"github.com/mrpunkdasilva/fulgur/internal/ghlabels"
+	"github.com/mrpunkdasilva/fulgur/internal/ui"
 	"github.com/spf13/cobra"
 )
 
 func init() {
 	githubCmd := &cobra.Command{
 		Use:   "github",
-		Short: "GitHub repository automation helpers",
+		Short: "GitHub repository brass insignias & automation helpers",
 	}
 
 	var repo string
@@ -19,7 +20,12 @@ func init() {
 		Use:   "labels",
 		Short: "Apply standard Opala Consultoria labels via gh CLI",
 		Run: func(cmd *cobra.Command, args []string) {
-			logs, err := ghlabels.Apply(repo, dryRun)
+			var logs []string
+			err := ui.RunStageAnimation("Stamping 34 Brass Guild Insignias...", flagNoAnim, flagJSON, func() error {
+				var lblErr error
+				logs, lblErr = ghlabels.Apply(repo, dryRun)
+				return lblErr
+			})
 			if err != nil {
 				failCmd(err)
 			}
@@ -27,10 +33,7 @@ func init() {
 				_ = printJSON(map[string]any{"applied": len(logs), "logs": logs})
 				return
 			}
-			for _, l := range logs {
-				fmt.Println(l)
-			}
-			fmt.Printf("Done! Processed %d labels.\n", len(logs))
+			fmt.Println(ui.RenderInsigniaCard(repo, logs, dryRun))
 		},
 	}
 	labelsCmd.Flags().StringVar(&repo, "repo", "", "GitHub repository in <owner>/<repo> format (required)")

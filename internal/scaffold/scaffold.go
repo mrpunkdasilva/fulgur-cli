@@ -54,6 +54,7 @@ type SprintOptions struct {
 	ProjectDir string `json:"project"`
 	Goal       string `json:"goal"`
 	Days       int    `json:"days"`
+	DryRun     bool   `json:"dryRun,omitempty"`
 }
 
 // ADROptions configures NewADR scaffolding.
@@ -61,12 +62,14 @@ type ADROptions struct {
 	ProjectDir string `json:"project"`
 	Title      string `json:"title"`
 	Story      string `json:"story"`
+	DryRun     bool   `json:"dryRun,omitempty"`
 }
 
 // CaseStudyOptions configures NewCaseStudy scaffolding.
 type CaseStudyOptions struct {
 	ProjectDir string `json:"project"`
 	Title      string `json:"title"`
+	DryRun     bool   `json:"dryRun,omitempty"`
 }
 
 var (
@@ -561,6 +564,13 @@ func NewSprint(opts SprintOptions) (sprintFile, retroFile string, err error) {
 
 	sprintsDir := filepath.Join(opts.ProjectDir, "spec", "scrum", "sprints")
 	retrosDir := filepath.Join(opts.ProjectDir, "spec", "scrum", "retros")
+	nextNum := maxNumberedFile(sprintsDir, sprintFileRe) + 1
+	pad := fmt.Sprintf("%02d", nextNum)
+	sprintFile = filepath.Join(sprintsDir, fmt.Sprintf("sprint-%s.md", pad))
+	retroFile = filepath.Join(retrosDir, fmt.Sprintf("retro-%s.md", pad))
+	if opts.DryRun {
+		return sprintFile, retroFile, nil
+	}
 	if err := os.MkdirAll(sprintsDir, 0o755); err != nil {
 		return "", "", err
 	}
@@ -568,15 +578,10 @@ func NewSprint(opts SprintOptions) (sprintFile, retroFile string, err error) {
 		return "", "", err
 	}
 
-	nextNum := maxNumberedFile(sprintsDir, sprintFileRe) + 1
-	pad := fmt.Sprintf("%02d", nextNum)
 	now := time.Now()
 	startDate := now.Format("2006-01-02")
 	endDate := now.AddDate(0, 0, opts.Days).Format("2006-01-02")
 	projectName := filepath.Base(opts.ProjectDir)
-
-	sprintFile = filepath.Join(sprintsDir, fmt.Sprintf("sprint-%s.md", pad))
-	retroFile = filepath.Join(retrosDir, fmt.Sprintf("retro-%s.md", pad))
 
 	sprintContent := fmt.Sprintf(`# Sprint %s — %s
 
@@ -657,15 +662,17 @@ func NewADR(opts ADROptions) (string, error) {
 	}
 
 	archDir := filepath.Join(opts.ProjectDir, "spec", "architecture")
-	if err := os.MkdirAll(archDir, 0o755); err != nil {
-		return "", err
-	}
-
 	nextNum := maxNumberedFile(archDir, adrFileRe) + 1
 	pad := fmt.Sprintf("%03d", nextNum)
 	slug := workspace.Slugify(opts.Title)
 	today := time.Now().Format("2006-01-02")
 	adrFile := filepath.Join(archDir, fmt.Sprintf("adr-%s-%s.md", pad, slug))
+	if opts.DryRun {
+		return adrFile, nil
+	}
+	if err := os.MkdirAll(archDir, 0o755); err != nil {
+		return "", err
+	}
 
 	content := fmt.Sprintf(`# ADR-%s — %s
 
@@ -709,6 +716,10 @@ func NewCaseStudy(opts CaseStudyOptions) (string, error) {
 	projectName := filepath.Base(opts.ProjectDir)
 	today := time.Now().Format("2006-01-02")
 	growthDir := filepath.Join(opts.ProjectDir, "spec", "growth")
+	outFile := filepath.Join(growthDir, fmt.Sprintf("case-study-%s.md", today))
+	if opts.DryRun {
+		return outFile, nil
+	}
 	if err := os.MkdirAll(growthDir, 0o755); err != nil {
 		return "", err
 	}
@@ -717,8 +728,6 @@ func NewCaseStudy(opts CaseStudyOptions) (string, error) {
 	if headline == "" {
 		headline = fmt.Sprintf("How %s shipped a production MVP with @opalacorp/ametista", projectName)
 	}
-
-	outFile := filepath.Join(growthDir, fmt.Sprintf("case-study-%s.md", today))
 	content := fmt.Sprintf(`# Case Study Draft — %s
 
 - **Project**: `+"`%s`"+` (web: `+"`%s`"+`, mobile: `+"`%s`"+`, api: `+"`%s`"+`)
