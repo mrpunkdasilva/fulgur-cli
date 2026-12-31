@@ -1,32 +1,55 @@
 # Fulgur
 
+**Steampunk Dark Fantasy CLI, interactive TUI, and built-in stdio MCP server for Opala Consultoria.**
+
 Named after *Fulgurite* (glass formed when lightning strikes sand), **Fulgur** replaces ad-hoc shell scripts with a single, tested, cross-platform binary designed for both humans and AI agents.
 
 ---
 
 ## Features
 
-- **Single fast binary**: Go `1.23+` with minimal dependencies (`github.com/spf13/cobra` + standard library).
-- **Scaffolding & standardization**: projects, Duo-style MVVM web features (`@opalacorp/ametista`), Clean Architecture API modules, sprints, ADRs, and LGPD-gated case studies.
-- **Automated policy gates**: Ametista-only `web/` compliance (`fulgur check ametista`) and secrets/env scanning (`fulgur check secrets`).
-- **Built-in MCP server (`fulgur mcp`)**: stdio JSON-RPC 2.0 server exposing all 10 operations as MCP tools with zero extra runtime.
+- **Lady Fulgur Steampunk Dark Fantasy TUI (`fulgur` / `fulgur tui`)**: burnt brownish-orange copper aesthetics, animated ASCII portrait (compact bust on short VS Code terminals), spinning brass gears, crackling lightning sparks, height-clamped scrollable panels, mouse-wheel support, and 5 interactive decks:
+  1. **`[1] Aether Deck`**: live project filter (`/`), boiler gauges, and real-time **Alchemical Dossier** (detected stack, Ametista version, Git state, spec radar, `[to confirm]` count).
+  2. **`[2] Storm-Glass Lens`**: 5 inspection gates (`[a]` smart Ametista check, `[s]` project secrets, `[d]` Project Doctor, `[b]` Fleet Matrix, `[w]` workspace secrets) with scrollable reports and `←`/`→` pane focus.
+  3. **`[3] Clockwork Forge`**: interactive wizard for all 7 blueprints (auto-filled with the active project, `Ctrl+P` to cycle realms, `Phantom Dry-Run` valve).
+  4. **`[4] Scrum Chronicle`**: inspect `backlog.md` (`US-XX`), toggle `sprint-XX.md` checkboxes (`Space`) directly on disk, add stories (`n`), or create the next Sprint (`+`).
+  5. **`[5] Conduit & Codex`**: live list of all **14 stdio MCP tools**, 34 GitHub labels preview (`g`), and master `_template` health check (`v`).
+- **Single fast binary**: Go `1.23+` (`spf13/cobra`, `charmbracelet/bubbletea`, `charmbracelet/lipgloss`).
+- **Built-in MCP server (`fulgur mcp`)**: stdio JSON-RPC 2.0 server exposing all **14 operations** (`opala_*`) with zero extra runtime.
 - **Agent-ready workspace**: includes `.mcp.json`, `opencode.json`, `AGENTS.md`, and `.agents/skills/` (`fulgur-cli`, `fulgur-dev`).
-- **Docs & CI included**: JetBrains Writerside docs/guides under `spec/docs/Writerside/` and GitHub Actions workflows for Go checks and docs deployment.
 
 ---
 
 ## Installation
 
-### One-line install (Linux / macOS)
+### Linux & macOS (one-line installer)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/mrpunkdasilva/fulgur/main/install.sh | sh
 ```
 
 The installer automatically:
-- Downloads the prebuilt binary from the latest GitHub Release (or falls back to `go install github.com/mrpunkdasilva/fulgur@latest` if Go is installed).
+- Downloads the prebuilt binary (`linux/amd64`, `linux/arm64`, `darwin/amd64`, `darwin/arm64`) from the latest GitHub Release — or falls back to `go install github.com/mrpunkdasilva/fulgur@latest` if Go is installed.
 - Places/symlinks `fulgur` in `~/.local/bin/fulgur` (override with `FULGUR_INSTALL_DIR`).
 - Adds `~/.local/bin` to `~/.zshrc` / `~/.bashrc` when missing.
+
+### Windows (PowerShell)
+
+```powershell
+irm https://raw.githubusercontent.com/mrpunkdasilva/fulgur/main/install.ps1 | iex
+```
+
+The PowerShell installer:
+- Downloads `fulgur_windows_amd64.zip` or `fulgur_windows_arm64.zip` from the latest GitHub Release (or falls back to `go install`).
+- Installs `fulgur.exe` to `%LOCALAPPDATA%\Programs\fulgur` (override with `$env:FULGUR_INSTALL_DIR`) and adds it to your User `PATH`.
+
+### Via Go (any OS: Linux, macOS, Windows)
+
+Requires Go `1.23+`:
+
+```bash
+go install github.com/mrpunkdasilva/fulgur@latest
+```
 
 ### From source
 
@@ -37,25 +60,31 @@ make pr-check   # runs go vet, go test, and go build
 make install    # installs fulgur into $(go env GOPATH)/bin
 ```
 
-Ensure `$(go env GOPATH)/bin` (or `~/.local/bin`) is on your `PATH`.
+Ensure `~/.local/bin` or `$(go env GOPATH)/bin` is on your `PATH`.
 
 ---
 
-## CLI Commands
+## CLI Commands & MCP Tools
 
-Global flags: `--root <path>` (overrides automatic `opala-consultoria` root discovery) and `--json` (machine-readable output).
+Global flags: `--root <path>` (overrides automatic `opala-consultoria` root discovery), `--json` (pure JSON output), `--no-anim` (disables terminal animations), and `--version`.
 
-| Task | Command | MCP Tool |
+| Task | Command | MCP Tool (`fulgur mcp`) |
 | :--- | :--- | :--- |
+| Launch 5-tab Steampunk TUI | `fulgur` or `fulgur tui` | *(interactive TUI)* |
+| Display animated Lady Fulgur crest | `fulgur banner` | *(visual banner)* |
+| Deep project stack, Git & spec dossier | `fulgur inspect <slug\|dir>` | `opala_inspect_project` |
+| Show Sprint gauges & blockers | `fulgur status [slug\|path\|all]` | `opala_sprint_status` |
+| Audit Ametista-only (smart web/core) | `fulgur check ametista <slug\|dir>` | `opala_check_ametista` |
+| Scan for `.env` leaks & tokens | `fulgur check secrets [slug\|path]` | `opala_check_secrets` |
+| Audit specs, Writerside XML & Git | `fulgur check doctor <slug\|dir>` | `opala_check_doctor` |
+| Batch-audit entire project fleet | `fulgur check fleet` | `opala_fleet_audit` |
 | Scaffold client project | `fulgur new project --slug <slug> --name "<Name>"` | `opala_new_project` |
 | Scaffold MVVM web feature | `fulgur new feature --target <dir> --name <kebab>` | `opala_new_feature` |
 | Scaffold Clean Arch API module | `fulgur new api --target <dir> --name <kebab>` | `opala_new_api_module` |
 | Create next Sprint & Retro | `fulgur new sprint --project <dir> --goal "<goal>"` | `opala_new_sprint` |
 | Create next numbered ADR | `fulgur new adr --project <dir> --title "<Title>"` | `opala_new_adr` |
 | Create LGPD case study draft | `fulgur new case-study --project <dir>` | `opala_new_case_study` |
-| Audit Ametista-only `web/` | `fulgur check ametista <web-dir>` | `opala_check_ametista` |
-| Scan for `.env` leaks & tokens | `fulgur check secrets [path]` | `opala_check_secrets` |
-| Show Sprint status & blockers | `fulgur status [slug\|path\|all]` | `opala_sprint_status` |
+| Backfill missing specs in project | `fulgur new specs --project <slug\|dir>` | `opala_bootstrap_specs` |
 | Apply 34 standard GitHub labels | `fulgur github labels --repo <owner>/<repo>` | `opala_setup_github_labels` |
 | Start stdio MCP server | `fulgur mcp` | *(server mode)* |
 

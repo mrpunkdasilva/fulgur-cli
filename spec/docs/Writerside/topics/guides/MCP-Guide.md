@@ -42,17 +42,21 @@ Supported MCP methods: `initialize` (protocol `2024-11-05`), `notifications/init
 }
 ```
 
-## 3. Exposed Tools (10)
+## 3. Exposed Tools (14)
 
 | Tool Name | Purpose | Required Args |
 | :--- | :--- | :--- |
+| `opala_sprint_status` | Report fronts, stories, blockers, and Sprint tasks | *(optional `target`)* |
+| `opala_inspect_project` | Deep stack, Ametista version, Git state, ADRs & spec radar | `project` |
+| `opala_check_ametista` | Smart `@opalacorp/ametista` compliance gate (`web/` or core lib) | `webDir` |
+| `opala_check_secrets` | Scan for `.env` leaks & hardcoded tokens | *(optional `target`)* |
+| `opala_check_doctor` | Audit specs, `[to confirm]`, Writerside XML/TOC & Git health | `project` |
+| `opala_fleet_audit` | Multi-gate audit across all active projects under `projects/` | — |
 | `opala_new_project` | Scaffold client project from `_template` | `slug`, `name` |
 | `opala_new_feature` | Scaffold Ametista-only MVVM feature | `target`, `name` |
 | `opala_new_api_module` | Scaffold Clean Architecture API module | `target`, `name` |
 | `opala_new_sprint` | Create next `sprint-XX.md` & `retro-XX.md` | `project` |
 | `opala_new_adr` | Create next `adr-XXX-<slug>.md` | `project`, `title` |
 | `opala_new_case_study` | Create LGPD-gated case study draft | `project` |
-| `opala_check_ametista` | Audit Ametista-only compliance in `web/` | `webDir` |
-| `opala_check_secrets` | Scan for `.env` leaks & hardcoded tokens | *(optional `target`)* |
-| `opala_sprint_status` | Report fronts, stories, blockers, tasks | *(optional `target`)* |
+| `opala_bootstrap_specs` | Non-destructively backfill missing `AGENTS.md`, `Makefile` & `spec/**` | `project` |
 | `opala_setup_github_labels` | Apply 34 standard GitHub labels via `gh` | `repo` |

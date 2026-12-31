@@ -4,15 +4,17 @@
 
 ## 1. Stack & Layout
 
-- **Language**: Go `1.23.8` (`github.com/mrpunkdasilva/fulgur`, module currently `github.com/mrpunkdasilva/fulgur` — keep consistent across imports).
-- **CLI framework**: `github.com/spf13/cobra` (`cmd/`).
+- **Language**: Go `1.23.8` (`github.com/mrpunkdasilva/fulgur`).
+- **CLI & TUI frameworks**: `github.com/spf13/cobra` (`cmd/`), `github.com/charmbracelet/bubbletea`, `github.com/charmbracelet/lipgloss`, and `github.com/charmbracelet/x/ansi` (`internal/ui/`).
 - **Core logic**: pure Go packages under `internal/`:
   - `internal/workspace/` — root auto-discovery, `kebab-case`, `PascalCase`, accent-folding slugifier.
-  - `internal/checks/` — `CheckAmetista` & `CheckSecrets` structured policy gates.
-  - `internal/scaffold/` — project, MVVM feature, Clean Architecture API, sprint, ADR, and case study generators.
+  - `internal/inspector/` — stack/manifest detection, Git telemetry, Ametista core inventory, Sprint task toggling, and backlog parsing.
+  - `internal/checks/` — `CheckAmetista`, `CheckProjectAmetistaSmart`, `CheckSecrets`, `CheckProjectDoctor`, and `FleetAudit`.
+  - `internal/scaffold/` — project, MVVM feature, Clean Architecture API, sprint, ADR, case study, and `BootstrapSpecs` generators.
   - `internal/status/` — Sprint task progress & blocker scanner.
   - `internal/ghlabels/` — Opala standard 34 GitHub labels via `gh` CLI.
-  - `internal/mcp/` — stdio JSON-RPC 2.0 MCP server exposing all 10 tools (`opala_*`).
+  - `internal/mcp/` — stdio JSON-RPC 2.0 MCP server exposing all **14 tools** (`opala_*`).
+  - `internal/ui/` — Steampunk Dark Fantasy theme, Lady Fulgur ASCII art, styled CLI renderers, and 5-tab interactive TUI.
 - **Agent workspace**:
   - `opencode.json` & `.mcp.json` — local MCP registration for Fulgur itself.
   - `.agents/skills/fulgur-cli/SKILL.md` — operating Fulgur safely via CLI or MCP.

@@ -20,14 +20,18 @@ Use this skill whenever interacting with **Opala Consultoria** workspaces via `f
 
 | Task | CLI | MCP Tool |
 | :--- | :--- | :--- |
+| Deep project dossier | `fulgur inspect <slug\|dir>` | `opala_inspect_project` |
 | New client project | `fulgur new project --slug <s> --name "<N>"` | `opala_new_project` |
 | New MVVM feature | `fulgur new feature --target <dir> --name <kebab>` | `opala_new_feature` |
 | New Clean Arch API | `fulgur new api --target <dir> --name <kebab>` | `opala_new_api_module` |
 | Next Sprint + Retro | `fulgur new sprint --project <dir> --goal "<g>"` | `opala_new_sprint` |
 | Next ADR | `fulgur new adr --project <dir> --title "<t>"` | `opala_new_adr` |
 | LGPD case study | `fulgur new case-study --project <dir>` | `opala_new_case_study` |
-| Ametista audit | `fulgur check ametista <web-dir>` | `opala_check_ametista` |
-| Secrets scan | `fulgur check secrets [path]` | `opala_check_secrets` |
+| Backfill missing specs | `fulgur new specs --project <slug\|dir>` | `opala_bootstrap_specs` |
+| Ametista audit | `fulgur check ametista <slug\|dir>` | `opala_check_ametista` |
+| Secrets scan | `fulgur check secrets [slug\|path]` | `opala_check_secrets` |
+| Project Doctor audit | `fulgur check doctor <slug\|dir>` | `opala_check_doctor` |
+| Fleet-wide audit | `fulgur check fleet` | `opala_fleet_audit` |
 | Sprint status | `fulgur status [slug\|all]` | `opala_sprint_status` |
 | GitHub labels | `fulgur github labels --repo <owner>/<repo>` | `opala_setup_github_labels` |
 
