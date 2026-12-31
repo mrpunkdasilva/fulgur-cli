@@ -24,7 +24,7 @@ go install github.com/mrpunkdasilva/fulgur-cli@latest
 make install
 ```
 
-On Linux/macOS, ensure `~/.local/bin` or `$(go env GOPATH)/bin` is on your `PATH`. On Windows, `install.ps1` automatically adds `%LOCALAPPDATA%\Programs\fulgur` to your User `PATH`.
+On Linux/macOS, ensure `~/.local/bin` or `$(go env GOPATH)/bin` is on your `PATH`. On Windows, `install.ps1` automatically adds `$env:LOCALAPPDATA\Programs\fulgur` to your User `PATH`.
 
 ## 2. Interactive Steampunk TUI (`fulgur` / `fulgur tui`)
 

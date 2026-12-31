@@ -4,7 +4,7 @@ How to contribute code, tests, and documentation to Opala Consultoria repositori
 
 ## 1. Before You Start
 
-1. Read the project `AGENTS.md`, [Code-Style-Guide.md](Code-Style-Guide.md), and [Development-Process.md](Development-Process.md).
+1. Read `AGENTS.md`, [Architecture.md](Architecture.md), and [Testing-and-CI.md](Testing-and-CI.md).
 2. Pick a card in the **`Ready`** column (DoR verified) on the GitHub Project v2 board.
 3. Verify the API contract (`spec/architecture/api-contract.md`) and Ametista component map (`spec/design/`) before writing code.
 
