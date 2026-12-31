@@ -5,13 +5,13 @@
 ### Linux & macOS (one-line installer)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mrpunkdasilva/fulgur/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/mrpunkdasilva/fulgur-cli/main/install.sh | sh
 ```
 
 ### Windows (PowerShell)
 
 ```powershell
-irm https://raw.githubusercontent.com/mrpunkdasilva/fulgur/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/mrpunkdasilva/fulgur-cli/main/install.ps1 | iex
 ```
 
 ### Via Go or local clone (Linux, macOS, Windows)
@@ -19,7 +19,7 @@ irm https://raw.githubusercontent.com/mrpunkdasilva/fulgur/main/install.ps1 | ie
 Requires Go `1.23+`:
 
 ```bash
-go install github.com/mrpunkdasilva/fulgur@latest
+go install github.com/mrpunkdasilva/fulgur-cli@latest
 # or from a local clone:
 make install
 ```

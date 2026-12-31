@@ -10,12 +10,12 @@ import (
 	"io"
 	"strings"
 
-	"github.com/mrpunkdasilva/fulgur/internal/checks"
-	"github.com/mrpunkdasilva/fulgur/internal/ghlabels"
-	"github.com/mrpunkdasilva/fulgur/internal/inspector"
-	"github.com/mrpunkdasilva/fulgur/internal/scaffold"
-	"github.com/mrpunkdasilva/fulgur/internal/status"
-	"github.com/mrpunkdasilva/fulgur/internal/workspace"
+	"github.com/mrpunkdasilva/fulgur-cli/internal/checks"
+	"github.com/mrpunkdasilva/fulgur-cli/internal/ghlabels"
+	"github.com/mrpunkdasilva/fulgur-cli/internal/inspector"
+	"github.com/mrpunkdasilva/fulgur-cli/internal/scaffold"
+	"github.com/mrpunkdasilva/fulgur-cli/internal/status"
+	"github.com/mrpunkdasilva/fulgur-cli/internal/workspace"
 )
 
 const protocolVersion = "2024-11-05"

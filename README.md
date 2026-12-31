@@ -25,18 +25,18 @@ Named after *Fulgurite* (glass formed when lightning strikes sand), **Fulgur** r
 ### Linux & macOS (one-line installer)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mrpunkdasilva/fulgur/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/mrpunkdasilva/fulgur-cli/main/install.sh | sh
 ```
 
 The installer automatically:
-- Downloads the prebuilt binary (`linux/amd64`, `linux/arm64`, `darwin/amd64`, `darwin/arm64`) from the latest GitHub Release — or falls back to `go install github.com/mrpunkdasilva/fulgur@latest` if Go is installed.
+- Downloads the prebuilt binary (`linux/amd64`, `linux/arm64`, `darwin/amd64`, `darwin/arm64`) from the latest GitHub Release — or falls back to `go install github.com/mrpunkdasilva/fulgur-cli@latest` if Go is installed.
 - Places/symlinks `fulgur` in `~/.local/bin/fulgur` (override with `FULGUR_INSTALL_DIR`).
 - Adds `~/.local/bin` to `~/.zshrc` / `~/.bashrc` when missing.
 
 ### Windows (PowerShell)
 
 ```powershell
-irm https://raw.githubusercontent.com/mrpunkdasilva/fulgur/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/mrpunkdasilva/fulgur-cli/main/install.ps1 | iex
 ```
 
 The PowerShell installer:
@@ -48,13 +48,13 @@ The PowerShell installer:
 Requires Go `1.23+`:
 
 ```bash
-go install github.com/mrpunkdasilva/fulgur@latest
+go install github.com/mrpunkdasilva/fulgur-cli@latest
 ```
 
 ### From source
 
 ```bash
-git clone git@github.com:mrpunkdasilva/fulgur.git
+git clone git@github.com:mrpunkdasilva/fulgur-cli.git
 cd fulgur
 make pr-check   # runs go vet, go test, and go build
 make install    # installs fulgur into $(go env GOPATH)/bin

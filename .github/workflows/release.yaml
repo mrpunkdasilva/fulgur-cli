@@ -38,7 +38,7 @@ jobs:
               BIN="fulgur.exe"
             fi
             echo "Building ${target}..."
-            CGO_ENABLED=0 GOOS="$GOOS" GOARCH="$GOARCH" go build -ldflags="-s -w -X github.com/mrpunkdasilva/fulgur/cmd.Version=${VER}" -o "$OUT/$BIN" .
+            CGO_ENABLED=0 GOOS="$GOOS" GOARCH="$GOARCH" go build -ldflags="-s -w -X github.com/mrpunkdasilva/fulgur-cli/cmd.Version=${VER}" -o "$OUT/$BIN" .
             if [ "$GOOS" = "windows" ]; then
               (cd "$OUT" && zip -q "../fulgur_${GOOS}_${GOARCH}.zip" "$BIN")
             else

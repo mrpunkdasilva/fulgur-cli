@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/mrpunkdasilva/fulgur/internal/ui"
-	"github.com/mrpunkdasilva/fulgur/internal/workspace"
+	"github.com/mrpunkdasilva/fulgur-cli/internal/ui"
+	"github.com/mrpunkdasilva/fulgur-cli/internal/workspace"
 	"github.com/spf13/cobra"
 )
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 set -eu
 
-REPO="mrpunkdasilva/fulgur"
+REPO="mrpunkdasilva/fulgur-cli"
 INSTALL_DIR="${FULGUR_INSTALL_DIR:-$HOME/.local/bin}"
 BINARY_NAME="fulgur"
 

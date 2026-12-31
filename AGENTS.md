@@ -4,7 +4,7 @@
 
 ## 1. Stack & Layout
 
-- **Language**: Go `1.23.8` (`github.com/mrpunkdasilva/fulgur`).
+- **Language**: Go `1.23.8` (`github.com/mrpunkdasilva/fulgur-cli`).
 - **CLI & TUI frameworks**: `github.com/spf13/cobra` (`cmd/`), `github.com/charmbracelet/bubbletea`, `github.com/charmbracelet/lipgloss`, and `github.com/charmbracelet/x/ansi` (`internal/ui/`).
 - **Core logic**: pure Go packages under `internal/`:
   - `internal/workspace/` — root auto-discovery, `kebab-case`, `PascalCase`, accent-folding slugifier.

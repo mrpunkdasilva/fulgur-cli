@@ -3,8 +3,8 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/mrpunkdasilva/fulgur/internal/status"
-	"github.com/mrpunkdasilva/fulgur/internal/ui"
+	"github.com/mrpunkdasilva/fulgur-cli/internal/status"
+	"github.com/mrpunkdasilva/fulgur-cli/internal/ui"
 	"github.com/spf13/cobra"
 )
 

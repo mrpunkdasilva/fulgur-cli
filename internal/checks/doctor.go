@@ -9,7 +9,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/mrpunkdasilva/fulgur/internal/inspector"
+	"github.com/mrpunkdasilva/fulgur-cli/internal/inspector"
 )
 
 // FleetRow summarizes multi-gate health for a single project across the fleet.

@@ -7,9 +7,9 @@ import (
 	"time"
 
 	"github.com/charmbracelet/lipgloss"
-	"github.com/mrpunkdasilva/fulgur/internal/checks"
-	"github.com/mrpunkdasilva/fulgur/internal/inspector"
-	"github.com/mrpunkdasilva/fulgur/internal/status"
+	"github.com/mrpunkdasilva/fulgur-cli/internal/checks"
+	"github.com/mrpunkdasilva/fulgur-cli/internal/inspector"
+	"github.com/mrpunkdasilva/fulgur-cli/internal/status"
 	"github.com/spf13/cobra"
 )
 

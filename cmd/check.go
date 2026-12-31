@@ -5,8 +5,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/mrpunkdasilva/fulgur/internal/checks"
-	"github.com/mrpunkdasilva/fulgur/internal/ui"
+	"github.com/mrpunkdasilva/fulgur-cli/internal/checks"
+	"github.com/mrpunkdasilva/fulgur-cli/internal/ui"
 	"github.com/spf13/cobra"
 )
 

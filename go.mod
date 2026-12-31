@@ -1,4 +1,4 @@
-module github.com/mrpunkdasilva/fulgur
+module github.com/mrpunkdasilva/fulgur-cli
 
 go 1.23.8
 

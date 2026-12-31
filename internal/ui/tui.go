@@ -10,11 +10,11 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
-	"github.com/mrpunkdasilva/fulgur/internal/checks"
-	"github.com/mrpunkdasilva/fulgur/internal/ghlabels"
-	"github.com/mrpunkdasilva/fulgur/internal/inspector"
-	"github.com/mrpunkdasilva/fulgur/internal/scaffold"
-	"github.com/mrpunkdasilva/fulgur/internal/status"
+	"github.com/mrpunkdasilva/fulgur-cli/internal/checks"
+	"github.com/mrpunkdasilva/fulgur-cli/internal/ghlabels"
+	"github.com/mrpunkdasilva/fulgur-cli/internal/inspector"
+	"github.com/mrpunkdasilva/fulgur-cli/internal/scaffold"
+	"github.com/mrpunkdasilva/fulgur-cli/internal/status"
 )
 
 type tabID int

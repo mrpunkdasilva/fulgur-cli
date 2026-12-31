@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Stop"
 
-$Repo = "mrpunkdasilva/fulgur"
+$Repo = "mrpunkdasilva/fulgur-cli"
 $InstallDir = if ($env:FULGUR_INSTALL_DIR) { $env:FULGUR_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA "Programs\fulgur" }
 $BinaryName = "fulgur.exe"
 

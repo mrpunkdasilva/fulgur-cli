@@ -3,7 +3,7 @@ package cmd
 import (
 	"os"
 
-	"github.com/mrpunkdasilva/fulgur/internal/mcp"
+	"github.com/mrpunkdasilva/fulgur-cli/internal/mcp"
 	"github.com/spf13/cobra"
 )
 
