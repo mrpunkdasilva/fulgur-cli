@@ -38,11 +38,12 @@ const (
 )
 
 type wsMember struct {
-	ID       string
-	Badge    string
-	Name     string
-	Role     string
-	Avatar   [2]string // 2-line ASCII gravatar face inside a 5-char box
+	ID        string
+	Badge     string
+	Squad     string
+	Name      string
+	Role      string
+	Avatar    [2]string // 2-line ASCII gravatar face inside a 5-char box
 	Status    string    // IDLE | WORKING | NEEDS_YOU
 	Task      string
 	Progress  int
@@ -84,16 +85,18 @@ type wsReturn struct {
 
 // WorkspaceModel is the dedicated `fulgur workspace` interactive TUI.
 type WorkspaceModel struct {
-	root        string
-	version     string
-	project     string
-	projects    []string
-	projIdx     int
-	width       int
-	height      int
-	frame       int
-	activeMenu  wsMenuTab
-	focusRight  bool
+	root         string
+	version      string
+	project      string
+	projects     []string
+	projIdx      int
+	squads       []string
+	squadIdx     int
+	width        int
+	height       int
+	frame        int
+	activeMenu   wsMenuTab
+	focusRight   bool
 	memberCur    int
 	leftScroll   int
 	msgCur       int
@@ -116,6 +119,25 @@ type WorkspaceModel struct {
 	devCounter  int
 }
 
+func detectProjectFromCwd(root string, projNames []string) string {
+	cwd, err := os.Getwd()
+	if err != nil || root == "" {
+		return ""
+	}
+	projectsRoot := filepath.Join(root, "projects")
+	rel, err := filepath.Rel(projectsRoot, cwd)
+	if err != nil || strings.HasPrefix(rel, "..") {
+		return ""
+	}
+	first := strings.Split(rel, string(filepath.Separator))[0]
+	for _, n := range projNames {
+		if n == first {
+			return n
+		}
+	}
+	return ""
+}
+
 // RunWorkspaceTUI launches the dedicated `fulgur workspace` full-screen TUI.
 func RunWorkspaceTUI(root, version, project string) error {
 	m := NewWorkspaceModel(root, version, project)
@@ -136,6 +158,9 @@ func NewWorkspaceModel(root, version, project string) WorkspaceModel {
 			}
 		}
 	}
+	if project == "" {
+		project = detectProjectFromCwd(root, projNames)
+	}
 	projIdx := 0
 	if project != "" {
 		for i, n := range projNames {
@@ -148,6 +173,15 @@ func NewWorkspaceModel(root, version, project string) WorkspaceModel {
 		project = projNames[0]
 	}
 
+	squads := []string{
+		"Todas",
+		"Squad Mass Effect",
+		"Squad Zelda",
+		"Squad Matrix",
+		"Squad Ghost in the Shell",
+		"Squad Avatar",
+	}
+
 	client := agents.NewClientFromEnv()
 	hasAgy := agents.HasAgy()
 
@@ -155,8 +189,9 @@ func NewWorkspaceModel(root, version, project string) WorkspaceModel {
 		{
 			ID:     "po",
 			Badge:  "PO",
-			Name:   "Helena Vance",
-			Role:   "Product Owner",
+			Squad:  "Squad Mass Effect",
+			Name:   "Elend Venture",
+			Role:   "PO · Squad Mass Effect",
 			Avatar: [2]string{" ◠ ◠ ", "  ◡  "},
 			Status: "IDLE",
 			Task:   "Aguardando demanda ([p] para enviar)",
@@ -164,26 +199,29 @@ func NewWorkspaceModel(root, version, project string) WorkspaceModel {
 		{
 			ID:     "sm",
 			Badge:  "SM",
-			Name:   "Clara Solis",
-			Role:   "Scrum Master",
+			Squad:  "Squad Mass Effect",
+			Name:   "Sazed",
+			Role:   "SM · Squad Mass Effect",
 			Avatar: [2]string{" • • ", "  ‿  "},
 			Status: "IDLE",
-			Task:   "Pronta para revisar Sprint e impedimentos",
+			Task:   "Pronto para revisar Sprint e impedimentos",
 		},
 		{
 			ID:     "arch-sol",
 			Badge:  "ARCH SOLUTIONS",
-			Name:   "Magnus Vale",
-			Role:   "Solutions Architect",
+			Squad:  "Squad Mass Effect",
+			Name:   "Vin Venture",
+			Role:   "Solutions Arch · Mass Effect",
 			Avatar: [2]string{" ◈ ◈ ", "  ═  "},
 			Status: "IDLE",
-			Task:   "Pronto para arquitetura de solução ([s])",
+			Task:   "Pronta para arquitetura de solução ([s])",
 		},
 		{
 			ID:     "arch",
 			Badge:  "ARCH",
-			Name:   "Dorian Voss",
-			Role:   "Squad Architect",
+			Squad:  "Squad Mass Effect",
+			Name:   "Gandalf",
+			Role:   "Squad Arch · Mass Effect",
 			Avatar: [2]string{" ⌐■ ■", "  ─  "},
 			Status: "IDLE",
 			Task:   "Pronto para desenho técnico ([a])",
@@ -191,20 +229,42 @@ func NewWorkspaceModel(root, version, project string) WorkspaceModel {
 		{
 			ID:     "front",
 			Badge:  "FRONT",
-			Name:   "Lyra Chen",
-			Role:   "Frontend Dev",
+			Squad:  "Squad Zelda",
+			Name:   "Kvothe",
+			Role:   "Frontend · Squad Zelda",
 			Avatar: [2]string{" ^ ^ ", "  ▽  "},
 			Status: "IDLE",
-			Task:   "Pronta para UI (@opalacorp/ametista)",
+			Task:   "Pronto para UI (@opalacorp/ametista)",
 		},
 		{
 			ID:     "back",
 			Badge:  "BACK",
-			Name:   "Kael Mercer",
-			Role:   "Backend Dev",
+			Squad:  "Squad Matrix",
+			Name:   "Paul Atreides",
+			Role:   "Backend/DBA · Squad Matrix",
 			Avatar: [2]string{" ◉ ◉ ", "  ▬  "},
 			Status: "IDLE",
 			Task:   "Pronto para APIs e persistência",
+		},
+		{
+			ID:     "qa-sec",
+			Badge:  "QA/SEC",
+			Squad:  "Squad Ghost in the Shell",
+			Name:   "Yennefer",
+			Role:   "QA/Sec · Ghost in the Shell",
+			Avatar: [2]string{" ◆ ◆ ", "  ‿  "},
+			Status: "IDLE",
+			Task:   "Pronta para testes, LGPD e CI/CD",
+		},
+		{
+			ID:     "docs",
+			Badge:  "DOCS",
+			Squad:  "Squad Avatar",
+			Name:   "Bilbo Bolseiro",
+			Role:   "Docs/DevRel · Squad Avatar",
+			Avatar: [2]string{" ◔ ◔ ", "  ◡  "},
+			Status: "IDLE",
+			Task:   "Pronto para README, runbooks e DevRel",
 		},
 	}
 
@@ -214,6 +274,8 @@ func NewWorkspaceModel(root, version, project string) WorkspaceModel {
 		project:    project,
 		projects:   projNames,
 		projIdx:    projIdx,
+		squads:     squads,
+		squadIdx:   0,
 		width:      124,
 		height:     28,
 		activeMenu: wsMenuTeam,
@@ -288,7 +350,7 @@ func (m WorkspaceModel) saveWorkspaceState() {
 	convIDs := map[string]string{}
 	var extras []wsMember
 	baseBadges := map[string]bool{
-		"PO": true, "SM": true, "ARCH SOLUTIONS": true, "ARCH": true, "FRONT": true, "BACK": true,
+		"PO": true, "SM": true, "ARCH SOLUTIONS": true, "ARCH": true, "FRONT": true, "BACK": true, "QA/SEC": true, "DOCS": true,
 	}
 	for _, mem := range m.members {
 		if mem.ConvID != "" {
@@ -627,6 +689,9 @@ func (m WorkspaceModel) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			}
 		} else if m.memberCur > 0 {
 			m.memberCur--
+			if m.memberCur*3 < m.leftScroll {
+				m.leftScroll = maxInt(0, m.memberCur*3)
+			}
 		}
 	case "down", "j":
 		if m.focusRight {
@@ -639,21 +704,21 @@ func (m WorkspaceModel) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			} else {
 				m.rightScroll++
 			}
-		} else if m.memberCur < len(m.members)-1 {
+		} else if vis := m.visibleMemberIndices(); m.memberCur < len(vis)-1 {
 			m.memberCur++
+			budget := maxInt(6, m.height-9)
+			if (m.memberCur+1)*3 > m.leftScroll+budget {
+				m.leftScroll = maxInt(0, (m.memberCur+1)*3-budget)
+			}
 		}
-	case "ctrl+p":
-		if len(m.projects) > 0 {
-			m.saveWorkspaceState()
-			m.projIdx = (m.projIdx + 1) % len(m.projects)
-			m.project = m.projects[m.projIdx]
-			m.returns = nil
-			m.messages = nil
-			m.returnCur = 0
-			m.returnDetail = false
-			m.loadWorkspaceState()
-			m.reloadProjectData()
-		}
+	case "[":
+		m.switchSquad(m.squadIdx - 1)
+	case "]", "ctrl+s":
+		m.switchSquad(m.squadIdx + 1)
+	case "<":
+		m.switchProject(-1)
+	case ">", "ctrl+p":
+		m.switchProject(1)
 	case "p":
 		m.activeMenu = wsMenuSend
 		m.inputMode = true
@@ -672,10 +737,10 @@ func (m WorkspaceModel) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "n":
 		m.activeMenu = wsMenuSend
 		m.inputMode = true
-		m.inputTarget = m.members[clampInt(m.memberCur, 0, len(m.members)-1)].Badge
+		m.inputTarget = m.members[m.selectedMemberIndex()].Badge
 		m.inputText = ""
 	case "+":
-		m.addDevMember("FRONT")
+		m.addDevForActiveSquad()
 	case "c":
 		if m.activeMenu == wsMenuMessages {
 			m.chatAll = !m.chatAll
@@ -704,18 +769,111 @@ func (m WorkspaceModel) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+func (m WorkspaceModel) activeSquadName() string {
+	if len(m.squads) == 0 {
+		return "Todas"
+	}
+	return m.squads[clampInt(m.squadIdx, 0, len(m.squads)-1)]
+}
+
+func (m WorkspaceModel) visibleMemberIndices() []int {
+	active := m.activeSquadName()
+	out := make([]int, 0, len(m.members))
+	for i, mem := range m.members {
+		if m.squadIdx == 0 || mem.Squad == active {
+			out = append(out, i)
+		}
+	}
+	if len(out) == 0 {
+		for i := range m.members {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+
+func (m WorkspaceModel) selectedMemberIndex() int {
+	vis := m.visibleMemberIndices()
+	if len(vis) == 0 {
+		return 0
+	}
+	return vis[clampInt(m.memberCur, 0, len(vis)-1)]
+}
+
+func (m *WorkspaceModel) switchProject(delta int) {
+	if len(m.projects) == 0 {
+		return
+	}
+	m.saveWorkspaceState()
+	n := len(m.projects)
+	m.projIdx = ((m.projIdx+delta)%n + n) % n
+	m.project = m.projects[m.projIdx]
+	m.returns = nil
+	m.messages = nil
+	m.memberCur = 0
+	m.leftScroll = 0
+	m.returnCur = 0
+	m.returnDetail = false
+	m.rightScroll = 0
+	m.loadWorkspaceState()
+	m.reloadProjectData()
+}
+
+func (m *WorkspaceModel) switchSquad(idx int) {
+	if len(m.squads) == 0 {
+		return
+	}
+	n := len(m.squads)
+	m.squadIdx = ((idx % n) + n) % n
+	m.memberCur = 0
+	m.leftScroll = 0
+	m.rightScroll = 0
+}
+
+func (m *WorkspaceModel) addDevForActiveSquad() {
+	switch m.activeSquadName() {
+	case "Squad Matrix":
+		m.addDevMember("BACK")
+	case "Squad Ghost in the Shell":
+		m.addDevMember("QA/SEC")
+	case "Squad Avatar":
+		m.addDevMember("DOCS")
+	default:
+		m.addDevMember("FRONT")
+	}
+}
+
 func (m *WorkspaceModel) addDevMember(kind string) {
 	m.devCounter++
-	names := []string{"Nora Kade", "Ravi Sterling", "Talia Thorne", "Soren Pike", "Iris Novak"}
+	names := []string{
+		"Kaladin Stormblessed",
+		"Ciri",
+		"Ged",
+		"Darrow O'Lykos",
+		"Jasnah Kholin",
+		"Hari Seldon",
+		"Aragorn",
+		"Chani",
+	}
 	name := names[(m.devCounter-1)%len(names)]
 	badge := fmt.Sprintf("%s-%d", kind, m.devCounter)
-	role := "Frontend Dev"
-	if kind == "BACK" {
-		role = "Backend Dev"
+	squad := "Squad Zelda"
+	role := "Frontend Dev · Squad Zelda"
+	switch kind {
+	case "BACK":
+		squad = "Squad Matrix"
+		role = "Backend Dev · Squad Matrix"
+	case "QA/SEC":
+		squad = "Squad Ghost in the Shell"
+		role = "QA/Sec · Ghost in the Shell"
+	case "DOCS":
+		squad = "Squad Avatar"
+		role = "Docs/DevRel · Squad Avatar"
 	}
 	m.members = append(m.members, wsMember{
 		ID:     strings.ToLower(badge),
 		Badge:  badge,
+		Squad:  squad,
 		Name:   name,
 		Role:   role,
 		Avatar: [2]string{" ◇ ◇ ", "  ◡  "},
@@ -769,7 +927,7 @@ func (m *WorkspaceModel) resolveSelectedMessage() {
 func (m *WorkspaceModel) submitWorkspaceInput(target, text string) tea.Cmd {
 	now := time.Now().Format("15:04")
 	if target == "CHAT" || target == "REPLY" {
-		sel := &m.members[clampInt(m.memberCur, 0, len(m.members)-1)]
+		sel := &m.members[m.selectedMemberIndex()]
 		m.messages = append(m.messages, wsMessage{
 			ID:        fmt.Sprintf("u-%d", time.Now().UnixNano()),
 			Thread:    sel.Badge,
@@ -859,7 +1017,7 @@ func (m *WorkspaceModel) submitWorkspaceInput(target, text string) tea.Cmd {
 
 func (m WorkspaceModel) View() string {
 	topBar := m.renderWsTopBar()
-	budget := maxInt(10, m.height-5)
+	budget := maxInt(10, m.height-6)
 
 	leftTotalW := 42
 	if m.width < 100 {
@@ -900,9 +1058,37 @@ func badgeToRoleID(badge string) string {
 		return "frontend-dev"
 	case strings.HasPrefix(badge, "BACK"):
 		return "backend-dev"
+	case strings.HasPrefix(badge, "QA"):
+		return "qa-engineer"
+	case strings.HasPrefix(badge, "DOCS"):
+		return "tech-writer-devrel"
 	default:
 		return "product-owner"
 	}
+}
+
+func shortSquadLabel(sq string) string {
+	switch sq {
+	case "Todas":
+		return "Todas"
+	case "Squad Ghost in the Shell":
+		return "Ghost in the Shell"
+	default:
+		return strings.TrimPrefix(sq, "Squad ")
+	}
+}
+
+func (m WorkspaceModel) squadCount(sq string) int {
+	if sq == "Todas" {
+		return len(m.members)
+	}
+	n := 0
+	for _, mem := range m.members {
+		if mem.Squad == sq {
+			n++
+		}
+	}
+	return n
 }
 
 func (m WorkspaceModel) renderWsTopBar() string {
@@ -917,29 +1103,69 @@ func (m WorkspaceModel) renderWsTopBar() string {
 	} else if m.isLive {
 		mode = StyleTextOK.Render("LIVE LS")
 	}
-	left := fmt.Sprintf("%s %s  %s  %s",
+
+	innerW := maxInt(40, m.width-4)
+
+	// Row 1: Brand + interactive Project Switcher strip + Live status
+	projStrip := StyleBadgeCopper.Render(proj)
+	if len(m.projects) > 1 {
+		prevIdx := (m.projIdx - 1 + len(m.projects)) % len(m.projects)
+		nextIdx := (m.projIdx + 1) % len(m.projects)
+		counter := StyleMuted.Render(fmt.Sprintf("(%d/%d)", m.projIdx+1, len(m.projects)))
+		projStrip = fmt.Sprintf("%s %s %s %s %s",
+			StyleKeyHint.Render("◀ [<]"),
+			StyleMuted.Render(m.projects[prevIdx]+" ·"),
+			StyleTabActive.Render(proj),
+			counter,
+			StyleMuted.Render("· "+m.projects[nextIdx])+" "+StyleKeyHint.Render("[>] ▶"),
+		)
+	}
+	row1Left := fmt.Sprintf("%s %s  │  %s",
 		StyleBrassBold.Render(gear),
 		StyleBurntOrange.Render("FULGUR WORKSPACE"),
-		StyleBadgeCopper.Render(proj),
-		mode,
+		projStrip,
 	)
-	innerW := maxInt(40, m.width-4)
-	return StyleRivetCard.Render(ansi.Truncate(left, innerW, "…"))
+	gap1 := maxInt(2, innerW-lipgloss.Width(row1Left)-lipgloss.Width(mode))
+	row1 := ansi.Truncate(row1Left+strings.Repeat(" ", gap1)+mode, innerW, "…")
+
+	// Row 2: Squad Switcher strip
+	var squadTabs []string
+	for i, sq := range m.squads {
+		lbl := fmt.Sprintf("%s (%d)", shortSquadLabel(sq), m.squadCount(sq))
+		if i == m.squadIdx {
+			squadTabs = append(squadTabs, StyleTabActive.Render(lbl))
+		} else {
+			squadTabs = append(squadTabs, StyleTabInactive.Render(lbl))
+		}
+	}
+	row2 := ansi.Truncate(
+		StyleBrassBold.Render("SQUADS ")+StyleKeyHint.Render("[/]")+"  "+strings.Join(squadTabs, " "),
+		innerW,
+		"…",
+	)
+
+	return StyleRivetCard.Render(row1 + "\n" + row2)
 }
 
 func (m WorkspaceModel) renderLeftRoster(innerW int) []string {
 	contentW := maxInt(16, innerW-2)
+	vis := m.visibleMemberIndices()
+	title := strings.ToUpper(m.activeSquadName())
+	if m.squadIdx == 0 {
+		title = "TODAS AS SQUADS"
+	}
 	lines := []string{
-		StyleBurntOrange.Render("◆ SQUAD (GRAVATARS)") + focusBadge(!m.focusRight),
+		StyleBurntOrange.Render(fmt.Sprintf("◆ %s (%d)", title, len(vis))) + focusBadge(!m.focusRight),
 		StyleUmber.Render(strings.Repeat("─", contentW)),
 	}
 
-	for i, mem := range m.members {
-		sel := i == m.memberCur
+	for vIdx, memIdx := range vis {
+		mem := m.members[memIdx]
+		sel := vIdx == m.memberCur
 		statusText := StyleMuted.Render("IDLE")
 		switch mem.Status {
 		case "WORKING":
-			spin := SparkSpinFrames[(m.frame+i)%len(SparkSpinFrames)]
+			spin := SparkSpinFrames[(m.frame+memIdx)%len(SparkSpinFrames)]
 			if m.hasAgy && !mem.StartedAt.IsZero() {
 				elapsed := int(time.Since(mem.StartedAt).Seconds())
 				statusText = StyleTextOK.Render(fmt.Sprintf("%s WORKING %ds", spin, elapsed))
@@ -998,8 +1224,13 @@ func (m WorkspaceModel) renderRightWorkspace(innerW int) []string {
 
 	switch m.activeMenu {
 	case wsMenuTeam:
-		lines = append(lines, StyleBurntOrange.Render("O QUE CADA MEMBRO DO TIME ESTÁ FAZENDO")+focusBadge(m.focusRight), "")
-		for _, mem := range m.members {
+		teamTitle := "O QUE CADA MEMBRO DO TIME ESTÁ FAZENDO"
+		if m.squadIdx > 0 {
+			teamTitle = strings.ToUpper(m.activeSquadName()) + " — O QUE ESTÃO FAZENDO"
+		}
+		lines = append(lines, StyleBurntOrange.Render(teamTitle)+focusBadge(m.focusRight), "")
+		for _, memIdx := range m.visibleMemberIndices() {
+			mem := m.members[memIdx]
 			st := StyleMuted.Render("[IDLE]")
 			if mem.Status == "WORKING" {
 				if m.hasAgy && !mem.StartedAt.IsZero() {
@@ -1012,7 +1243,7 @@ func (m WorkspaceModel) renderRightWorkspace(innerW int) []string {
 				st = StyleTextWarn.Render("[NEEDS YOU]")
 			}
 			lines = append(lines,
-				fmt.Sprintf("  %s %s  %s", StyleBrassBold.Render(mem.Badge), StyleMuted.Render("("+mem.Name+")"), st),
+				fmt.Sprintf("  %s %s  %s  %s", StyleBrassBold.Render(mem.Badge), StyleMuted.Render("("+mem.Name+")"), StyleMuted.Render("["+mem.Squad+"]"), st),
 			)
 			for _, w := range wrapText(mem.Task, contentW-6) {
 				lines = append(lines, "     "+w)
@@ -1109,7 +1340,7 @@ func (m WorkspaceModel) renderRightWorkspace(innerW int) []string {
 		}
 
 	case wsMenuMessages:
-		sel := m.members[clampInt(m.memberCur, 0, len(m.members)-1)]
+		sel := m.members[m.selectedMemberIndex()]
 		headerLeft := StyleBrassBold.Render("@"+sel.Name) + " " + StyleMuted.Render("("+sel.Badge+")")
 		headerRight := StyleMuted.Render("[c] #geral · [i] escrever")
 		if m.chatAll {
@@ -1151,7 +1382,7 @@ func (m WorkspaceModel) renderRightWorkspace(innerW int) []string {
 		}
 
 		// Pin clean input bar at bottom of the chat pane
-		budget := maxInt(10, m.height-5)
+		budget := maxInt(10, m.height-6)
 		for len(lines) < budget-4 {
 			lines = append(lines, "")
 		}
@@ -1177,7 +1408,7 @@ func (m WorkspaceModel) renderRightWorkspace(innerW int) []string {
 				StyleMuted.Render("[Enter] Enviar · [Esc] Cancelar · [Ctrl+U] Limpar"),
 			)
 		} else {
-			sel := m.members[clampInt(m.memberCur, 0, len(m.members)-1)]
+			sel := m.members[m.selectedMemberIndex()]
 			lines = append(lines,
 				fmt.Sprintf("  %s Passar trabalho para o %s (quebra e encaminha)", StyleKeyHint.Render("[p]"), StyleBrassBold.Render("PO")),
 				fmt.Sprintf("  %s Conversar com %s", StyleKeyHint.Render("[s]"), StyleBrassBold.Render("ARCH SOLUTIONS")),
@@ -1343,10 +1574,33 @@ func (m WorkspaceModel) handleWsMouse(msg tea.MouseMsg) (tea.Model, tea.Cmd) {
 		if msg.Action != tea.MouseActionPress {
 			return m, nil
 		}
+		// Top bar row 1: Project Strip (< prev | active | next >)
+		if msg.Y == 1 {
+			if msg.X < m.width/2 {
+				m.switchProject(-1)
+			} else {
+				m.switchProject(1)
+			}
+			return m, nil
+		}
+		// Top bar row 2: Squad Switcher Strip
+		if msg.Y == 2 {
+			cursorX := 13 // width of "SQUADS [/]  " + left card padding
+			for i, sq := range m.squads {
+				lbl := fmt.Sprintf(" %s (%d) ", shortSquadLabel(sq), m.squadCount(sq))
+				w := lipgloss.Width(lbl)
+				if msg.X >= cursorX && msg.X < cursorX+w {
+					m.switchSquad(i)
+					return m, nil
+				}
+				cursorX += w + 1
+			}
+			return m, nil
+		}
 		if onRight {
 			m.focusRight = true
-			// Row 4 inside the top of the right panel holds the menu tabs
-			if msg.Y == 4 {
+			// Row 5 inside the top of the right panel holds the menu tabs
+			if msg.Y == 5 {
 				relX := msg.X - leftTotalW - 2
 				switch {
 				case relX >= 0 && relX < 18:
@@ -1369,10 +1623,11 @@ func (m WorkspaceModel) handleWsMouse(msg tea.MouseMsg) (tea.Model, tea.Cmd) {
 			}
 		} else {
 			m.focusRight = false
-			// Roster starts around Y=6, 3 rows per member
-			if msg.Y >= 6 {
-				idx := (msg.Y - 6 + m.leftScroll) / 3
-				if idx >= 0 && idx < len(m.members) {
+			// Roster starts around Y=7, 3 rows per member
+			if msg.Y >= 7 {
+				vis := m.visibleMemberIndices()
+				idx := (msg.Y - 7 + m.leftScroll) / 3
+				if idx >= 0 && idx < len(vis) {
 					m.memberCur = idx
 				}
 			}
@@ -1416,13 +1671,13 @@ func (m WorkspaceModel) renderWsFooter() string {
 	default:
 		hints = []string{
 			StyleKeyHint.Render("[1-5/Tab]") + " Menu",
+			StyleKeyHint.Render("[ [/] ]") + " Squad",
+			StyleKeyHint.Render("[</>/Ctrl+P]") + " Projeto",
 			StyleKeyHint.Render("[←/→]") + " Painel",
-			StyleKeyHint.Render("[↑/↓/Wheel]") + " Navegar",
+			StyleKeyHint.Render("[↑/↓]") + " Navegar",
 			StyleKeyHint.Render("[p]") + " PO",
-			StyleKeyHint.Render("[s]") + " Arch Sol.",
 			StyleKeyHint.Render("[a]") + " Arch",
 			StyleKeyHint.Render("[+]") + " +Dev",
-			StyleKeyHint.Render("[Ctrl+P]") + " Projeto",
 			StyleKeyHint.Render("[q]") + " Sair",
 		}
 	}

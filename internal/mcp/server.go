@@ -10,6 +10,7 @@ import (
 	"io"
 	"strings"
 
+	"github.com/mrpunkdasilva/fulgur-cli/internal/agents"
 	"github.com/mrpunkdasilva/fulgur-cli/internal/checks"
 	"github.com/mrpunkdasilva/fulgur-cli/internal/ghlabels"
 	"github.com/mrpunkdasilva/fulgur-cli/internal/inspector"
@@ -427,6 +428,18 @@ func (s *Server) registerTools() {
 		InputSchema: schema(map[string]any{}),
 		Handler: func(root string, _ json.RawMessage) (any, error) {
 			return checks.FleetAudit(root)
+		},
+	})
+
+	s.addTool(toolSpec{
+		Name:        "opala_squads",
+		Description: "Return Opala Consultoria's 5 canonical named squads (games/movies/cartoons) and fantasy/sci-fi book lead agents.",
+		InputSchema: schema(map[string]any{}),
+		Handler: func(_ string, _ json.RawMessage) (any, error) {
+			return map[string]any{
+				"squads": agents.DefaultSquads(),
+				"roster": agents.DefaultRoster(),
+			}, nil
 		},
 	})
 

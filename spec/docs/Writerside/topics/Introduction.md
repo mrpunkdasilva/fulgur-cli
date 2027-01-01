@@ -1,8 +1,8 @@
 # Fulgur Documentation
 
-**Fulgur** (from *Fulgurite*, lightning-formed glass) is the fast Go CLI and built-in stdio **MCP server** for **Opala Consultoria**.
+**Lady Fulgur** (`fulgur`, named after *Fulgurite*, lightning-formed glass) is the fast Go CLI, Steampunk TUI, and built-in stdio **MCP server** for **Opala Consultoria**.
 
-It replaces loose shell scripts with a single, tested, cross-platform binary that both humans and AI agents can invoke identically.
+She replaces loose shell scripts with a single, tested, cross-platform binary that both humans and AI agents can invoke identically.
 
 ## Guides
 

@@ -391,9 +391,10 @@ func (m Model) renderAgentsView() string {
 	} else {
 		selRole := m.selectedAgentRole()
 		rightLines = append(rightLines,
-			fmt.Sprintf("%s %s · %s",
-				StyleBrassBold.Render(selRole.Name),
-				StyleMoltenAmber.Render("("+selRole.ID+")"),
+			fmt.Sprintf("%s (%s) · %s · %s",
+				StyleBrassBold.Render(selRole.LeadAgent),
+				StyleMoltenAmber.Render(selRole.Name),
+				StyleBadgeCopper.Render(selRole.Squad),
 				StyleMuted.Render(selRole.Area),
 			),
 			StyleMuted.Render("Keys: [p] PO (routes work) · [a] Architect · [n] Selected · [d] Forward PO→Devs · [x] Archive"),

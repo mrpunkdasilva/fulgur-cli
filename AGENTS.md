@@ -1,6 +1,6 @@
 # Fulgur — Repository & AI Agent Rules
 
-**Fulgur** is the fast Go CLI and built-in stdio MCP server for **Opala Consultoria**.
+**Lady Fulgur** (`fulgur`) is the fast Go CLI, interactive Steampunk TUI, and built-in stdio MCP server for **Opala Consultoria**. She unifies project scaffolding, policy audits, Scrum tracking, and named-squad orchestration in a single binary.
 
 ## 1. Stack & Layout
 
@@ -12,9 +12,10 @@
   - `internal/checks/` — `CheckAmetista`, `CheckProjectAmetistaSmart`, `CheckSecrets`, `CheckProjectDoctor`, and `FleetAudit`.
   - `internal/scaffold/` — project, MVVM feature, Clean Architecture API, sprint, ADR, case study, and `BootstrapSpecs` generators.
   - `internal/status/` — Sprint task progress & blocker scanner.
-  - `internal/ghlabels/` — Opala standard 34 GitHub labels via `gh` CLI.
-  - `internal/mcp/` — stdio JSON-RPC 2.0 MCP server exposing all **14 tools** (`opala_*`).
-  - `internal/ui/` — Steampunk Dark Fantasy theme, Lady Fulgur ASCII art, styled CLI renderers, and 5-tab interactive TUI.
+  - `internal/agents/` — 5 named squads (`DefaultSquads`), 16 fantasy/sci-fi role agents (`DefaultRoster`), Antigravity ConversationService & `agy` runner.
+  - `internal/ghlabels/` — Opala standard 39 GitHub labels (34 role/area/gate + 5 named squad labels) via `gh` CLI.
+  - `internal/mcp/` — stdio JSON-RPC 2.0 MCP server exposing all **15 tools** (`opala_*`, including `opala_squads`).
+  - `internal/ui/` — Steampunk Dark Fantasy theme, Lady Fulgur ASCII art, styled CLI renderers, 6-tab interactive TUI (`tui.go` + `agents_tab.go`), and dedicated Squad Workspace TUI (`workspace_tui.go`).
 - **Agent workspace**:
   - `opencode.json` & `.mcp.json` — local MCP registration for Fulgur itself.
   - `.agents/skills/fulgur-cli/SKILL.md` — operating Fulgur safely via CLI or MCP.

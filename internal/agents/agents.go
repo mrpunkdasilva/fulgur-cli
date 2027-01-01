@@ -16,31 +16,102 @@ import (
 
 // Role defines a specialized agent role backed by .agents/skills/<ID>/SKILL.md.
 type Role struct {
-	ID    string
-	Name  string
-	Area  string
-	Short string
+	ID        string
+	Name      string
+	Area      string
+	Short     string
+	Squad     string
+	LeadAgent string
+}
+
+// Squad defines one of Opala Consultoria's named squads (games/movies/cartoons)
+// led by a fantasy/sci-fi book character agent.
+type Squad struct {
+	ID         string   `json:"id"`
+	Name       string   `json:"name"`
+	Origin     string   `json:"origin"`
+	LeadAgent  string   `json:"leadAgent"`
+	BookOrigin string   `json:"bookOrigin"`
+	RoleFocus  string   `json:"roleFocus"`
+	Label      string   `json:"label"`
+	Skills     []string `json:"skills"`
+}
+
+// DefaultSquads returns the 5 canonical named squads and their fantasy/sci-fi lead agents.
+func DefaultSquads() []Squad {
+	return []Squad{
+		{
+			ID:         "squad-mass-effect",
+			Name:       "Squad Mass Effect",
+			Origin:     "Mass Effect (jogo)",
+			LeadAgent:  "Elend Venture",
+			BookOrigin: "Mistborn (Brandon Sanderson)",
+			RoleFocus:  "Produto, Backlog, Arquitetura/ADRs, UX & Copy",
+			Label:      "squad:1-produto-arq",
+			Skills:     []string{"product-owner", "architect", "scrum-master", "product-design", "marketing-copy"},
+		},
+		{
+			ID:         "squad-zelda",
+			Name:       "Squad Zelda",
+			Origin:     "The Legend of Zelda (jogo)",
+			LeadAgent:  "Kvothe",
+			BookOrigin: "O Nome do Vento (Patrick Rothfuss)",
+			RoleFocus:  "Web (web/), Link-in-Bio, Landing Pages & SEO (Ametista-only)",
+			Label:      "squad:2-linkbio-landing",
+			Skills:     []string{"frontend-dev", "seo-analytics"},
+		},
+		{
+			ID:         "squad-matrix",
+			Name:       "Squad Matrix",
+			Origin:     "Matrix (filme)",
+			LeadAgent:  "Paul Atreides",
+			BookOrigin: "Duna (Frank Herbert)",
+			RoleFocus:  "Sistema Completo (api/), Banco de Dados & Painel /admin",
+			Label:      "squad:3-sistema-completo",
+			Skills:     []string{"backend-dev", "data-dba", "frontend-dev"},
+		},
+		{
+			ID:         "squad-ghost-in-the-shell",
+			Name:       "Squad Ghost in the Shell",
+			Origin:     "Ghost in the Shell (anime/filme)",
+			LeadAgent:  "Yennefer de Vengerberg",
+			BookOrigin: "The Witcher (Andrzej Sapkowski)",
+			RoleFocus:  "QA, Vitest, axe-core, Playwright E2E, LGPD & CI/CD",
+			Label:      "squad:4-qa-sec-infra",
+			Skills:     []string{"qa-engineer", "cybersec-engineer", "devops-sre"},
+		},
+		{
+			ID:         "squad-avatar",
+			Name:       "Squad Avatar",
+			Origin:     "Avatar: A Lenda de Aang (desenho)",
+			LeadAgent:  "Bilbo Bolseiro",
+			BookOrigin: "O Hobbit (J.R.R. Tolkien)",
+			RoleFocus:  "Documentação Técnica, Runbooks, Guias do Cliente & DevRel",
+			Label:      "squad:5-documentacao",
+			Skills:     []string{"tech-writer-devrel", "docs-as-code", "devrel-copy"},
+		},
+	}
 }
 
 // DefaultRoster returns the core team roles ordered for PO -> Architect -> Devs handoff.
 func DefaultRoster() []Role {
 	return []Role{
-		{ID: "product-owner", Name: "Product Owner", Area: "Backlog, MVP & Routing", Short: "PO"},
-		{ID: "architect", Name: "Architect", Area: "Architecture, ADRs & Contracts", Short: "ARCH"},
-		{ID: "frontend-dev", Name: "Frontend Dev", Area: "Web / UI (@opalacorp/ametista)", Short: "FE"},
-		{ID: "backend-dev", Name: "Backend Dev", Area: "APIs, Services & Business Logic", Short: "BE"},
-		{ID: "mobile-dev", Name: "Mobile Dev", Area: "Expo / React Native / Flutter", Short: "MOB"},
-		{ID: "qa-engineer", Name: "QA Engineer", Area: "Tests, A11y & Release Gate", Short: "QA"},
-		{ID: "cybersec-engineer", Name: "Cybersec Engineer", Area: "AppSec, Secrets & LGPD", Short: "SEC"},
-		{ID: "data-dba", Name: "Data / DBA", Area: "Schemas, Indexes & Migrations", Short: "DBA"},
-		{ID: "devops-sre", Name: "DevOps / SRE", Area: "CI/CD, Docker & Deploy", Short: "OPS"},
-		{ID: "product-design", Name: "Product Design", Area: "Flows, States & UX Specs", Short: "UX"},
-		{ID: "scrum-master", Name: "Scrum Master", Area: "Sprints, DoR/DoD & Blockers", Short: "SM"},
-		{ID: "seo-analytics", Name: "SEO & Analytics", Area: "Core Web Vitals & Funnel", Short: "SEO"},
-		{ID: "marketing-copy", Name: "Marketing Copy", Area: "Voice, CTAs & Microcopy", Short: "COPY"},
-		{ID: "tech-writer-devrel", Name: "Tech Writer", Area: "READMEs, Docs & Case Studies", Short: "DOCS"},
-		{ID: "sales-proposals", Name: "Sales Proposals", Area: "MVP Scope & Pricing", Short: "SALES"},
-		{ID: "manager", Name: "Manager", Area: "Status, Timeline & Risks", Short: "MGR"},
+		{ID: "product-owner", Name: "Product Owner", Area: "Backlog, MVP & Routing", Short: "PO", Squad: "Squad Mass Effect", LeadAgent: "Elend Venture"},
+		{ID: "architect", Name: "Architect", Area: "Architecture, ADRs & Contracts", Short: "ARCH", Squad: "Squad Mass Effect", LeadAgent: "Vin Venture"},
+		{ID: "frontend-dev", Name: "Frontend Dev", Area: "Web / UI (@opalacorp/ametista)", Short: "FE", Squad: "Squad Zelda", LeadAgent: "Kvothe"},
+		{ID: "backend-dev", Name: "Backend Dev", Area: "APIs, Services & Business Logic", Short: "BE", Squad: "Squad Matrix", LeadAgent: "Paul Atreides"},
+		{ID: "mobile-dev", Name: "Mobile Dev", Area: "Expo / React Native / Flutter", Short: "MOB", Squad: "Squad Zelda", LeadAgent: "Kaladin Stormblessed"},
+		{ID: "qa-engineer", Name: "QA Engineer", Area: "Tests, A11y & Release Gate", Short: "QA", Squad: "Squad Ghost in the Shell", LeadAgent: "Yennefer de Vengerberg"},
+		{ID: "cybersec-engineer", Name: "Cybersec Engineer", Area: "AppSec, Secrets & LGPD", Short: "SEC", Squad: "Squad Ghost in the Shell", LeadAgent: "Ciri"},
+		{ID: "data-dba", Name: "Data / DBA", Area: "Schemas, Indexes & Migrations", Short: "DBA", Squad: "Squad Matrix", LeadAgent: "Leto Atreides II"},
+		{ID: "devops-sre", Name: "DevOps / SRE", Area: "CI/CD, Docker & Deploy", Short: "OPS", Squad: "Squad Ghost in the Shell", LeadAgent: "Ged"},
+		{ID: "product-design", Name: "Product Design", Area: "Flows, States & UX Specs", Short: "UX", Squad: "Squad Mass Effect", LeadAgent: "Jasnah Kholin"},
+		{ID: "scrum-master", Name: "Scrum Master", Area: "Sprints, DoR/DoD & Blockers", Short: "SM", Squad: "Squad Mass Effect", LeadAgent: "Sazed"},
+		{ID: "seo-analytics", Name: "SEO & Analytics", Area: "Core Web Vitals & Funnel", Short: "SEO", Squad: "Squad Zelda", LeadAgent: "Chani"},
+		{ID: "marketing-copy", Name: "Marketing Copy", Area: "Voice, CTAs & Microcopy", Short: "COPY", Squad: "Squad Mass Effect", LeadAgent: "Darrow O'Lykos"},
+		{ID: "tech-writer-devrel", Name: "Tech Writer", Area: "READMEs, Docs & Case Studies", Short: "DOCS", Squad: "Squad Avatar", LeadAgent: "Bilbo Bolseiro"},
+		{ID: "sales-proposals", Name: "Sales Proposals", Area: "MVP Scope & Pricing", Short: "SALES", Squad: "Squad Mass Effect", LeadAgent: "Hari Seldon"},
+		{ID: "manager", Name: "Manager", Area: "Status, Timeline & Risks", Short: "MGR", Squad: "Squad Mass Effect", LeadAgent: "Aragorn"},
 	}
 }
 

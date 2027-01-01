@@ -1,6 +1,6 @@
 # Architecture
 
-Fulgur follows a single-source-of-truth design so the CLI, the interactive TUI, and the MCP server never drift apart.
+**Lady Fulgur** (`fulgur`) follows a single-source-of-truth design so her CLI, interactive TUIs, and MCP server never drift apart.
 
 ## Layout
 
@@ -10,6 +10,8 @@ fulgur/
 ├── cmd/                       # Cobra CLI commands (flags, --json, exit codes)
 │   ├── root.go                # Launches TUI on bare TTY `fulgur`, handles --json/--no-anim
 │   ├── tui.go                 # `fulgur tui` and `fulgur banner`
+│   ├── workspace.go           # `fulgur workspace` (Project & Squad Workspace TUI)
+│   ├── agents.go              # `fulgur agents {ls,squads,run,po,arch}`
 │   ├── inspect.go             # `fulgur inspect`
 │   ├── new.go                 # `fulgur new {project,feature,api,sprint,adr,case-study,specs}`
 │   ├── check.go               # `fulgur check {ametista,secrets,doctor,fleet}`
@@ -17,14 +19,15 @@ fulgur/
 │   ├── github.go              # `fulgur github labels`
 │   └── mcp.go                 # `fulgur mcp`
 ├── internal/                  # Pure Go core packages
+│   ├── agents/                # Named squads (games/movies/cartoons) & book lead agents
 │   ├── workspace/             # Root discovery, kebab/Pascal/slug utilities
 │   ├── inspector/             # Stack/manifest detection, Git state, Scrum tasks & backlog
 │   ├── checks/                # Ametista, Secrets, Project Doctor & Fleet Audit
 │   ├── scaffold/              # Project, feature, API, sprint, ADR, case-study & spec backfill
 │   ├── status/                # Sprint & backlog status collector
-│   ├── ghlabels/              # Standard 34 GitHub labels via gh CLI
-│   ├── mcp/                   # Stdio JSON-RPC 2.0 MCP server (14 tools)
-│   └── ui/                    # Steampunk Dark Fantasy theme, ASCII art, CLI & Bubble Tea TUI
+│   ├── ghlabels/              # Standard 39 GitHub labels (roles + squads) via gh CLI
+│   ├── mcp/                   # Stdio JSON-RPC 2.0 MCP server (15 tools)
+│   └── ui/                    # Steampunk Dark Fantasy theme, Lady Fulgur art, CLI, 6-tab TUI & Workspace TUI
 ├── .agents/skills/            # Fulgur operator & maintainer skills
 ├── .mcp.json & opencode.json  # Local MCP server registration
 └── spec/docs/Writerside/      # Documentation & guides

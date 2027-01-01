@@ -36,9 +36,10 @@ Running bare `fulgur` (or `fulgur tui`) in an interactive terminal opens **Lady 
 | `[2]` | **Storm-Glass Lens** | Runs 5 live gates (`[a]` smart Ametista, `[s]` project secrets, `[d]` Project Doctor, `[b]` Fleet Matrix, `[w]` workspace secrets) with scrollable reports and `←`/`→` pane focus. |
 | `[3]` | **Clockwork Forge** | Interactive wizard for all 7 blueprints (auto-filled with the active project, `Ctrl+P` to switch realms, `Phantom Dry-Run` valve). |
 | `[4]` | **Scrum Chronicle** | View `backlog.md` (`US-XX`), toggle `sprint-XX.md` checkboxes (`Space`) directly on disk, add stories (`n`), or create the next Sprint (`+`). |
-| `[5]` | **Conduit & Codex** | Inspect all **14 stdio MCP tools**, preview 34 GitHub labels (`g`), or check master `project-spine` health (`v`). |
+| `[5]` | **Conduit & Codex** | Inspect all **15 stdio MCP tools**, preview 39 GitHub labels (`g`), or check master `project-spine` health (`v`). |
+| `[6]` | **Agent Deck** | Browse the 5 named squads (games/movies/cartoons) & fantasy/sci-fi book agents, dispatch tasks, and follow the live feed. |
 
-Run `fulgur banner` to display Lady Fulgur's animated ASCII portrait and wordmark directly in your terminal.
+Run `fulgur workspace` to launch Lady Fulgur's dedicated Squad Workspace TUI (with top-bar Project Switcher `<`/`>`/`Ctrl+P` and Squad Switcher `[`/`]`/`Ctrl+S`), or `fulgur banner` to display her animated ASCII portrait and wordmark.
 
 ### Global Flags
 
@@ -81,8 +82,9 @@ fulgur new case-study --project projects/acme
 fulgur new specs --project acme --dry-run
 ```
 
-### GitHub Helpers
+### Squads & GitHub Helpers
 
 ```bash
+fulgur agents squads
 fulgur github labels --repo opalacorp/acme --dry-run
 ```

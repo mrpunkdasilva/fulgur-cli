@@ -157,6 +157,22 @@ func init() {
 	archCmd.Flags().StringVar(&flagProject, "project", "", "Project slug under projects/")
 	archCmd.Flags().StringVar(&flagModel, "model", "pro", "Model tier (flash_lite|flash|pro)")
 
-	agentsCmd.AddCommand(lsCmd, runCmd, poCmd, archCmd)
+	squadsCmd := &cobra.Command{
+		Use:   "squads",
+		Short: "List the 5 named Opala squads (games/movies/cartoons) and fantasy/sci-fi agents",
+		Run: func(cmd *cobra.Command, args []string) {
+			squads := agents.DefaultSquads()
+			if flagJSON {
+				_ = printJSON(map[string]any{"squads": squads, "roster": agents.DefaultRoster()})
+				return
+			}
+			fmt.Printf("Opala Named Squads (%d):\n", len(squads))
+			for _, sq := range squads {
+				fmt.Printf("  %-26s | %-22s | %-24s | %s\n", sq.Name, sq.LeadAgent, sq.Label, sq.RoleFocus)
+			}
+		},
+	}
+
+	agentsCmd.AddCommand(lsCmd, squadsCmd, runCmd, poCmd, archCmd)
 	rootCmd.AddCommand(agentsCmd)
 }

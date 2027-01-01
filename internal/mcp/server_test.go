@@ -43,8 +43,8 @@ func TestMCPStdioLifecycleAndTools(t *testing.T) {
 	if err := json.Unmarshal([]byte(lines[1]), &listResp); err != nil {
 		t.Fatalf("unmarshal tools/list failed: %v", err)
 	}
-	if len(listResp.Result.Tools) != 14 {
-		t.Fatalf("expected 14 MCP tools, got %d", len(listResp.Result.Tools))
+	if len(listResp.Result.Tools) != 15 {
+		t.Fatalf("expected 15 MCP tools, got %d", len(listResp.Result.Tools))
 	}
 
 	if _, err := os.Stat(filepath.Join(proj, "spec", "architecture", "adr-001-use-sqlite.md")); err != nil {

@@ -52,6 +52,11 @@ func StandardLabels() []Label {
 		{"gate:dod-ok", "0052CC", "Definition of Done verified by PO"},
 		{"blocked:ametista", "B60205", "Blocked on missing @opalacorp/ametista item"},
 		{"blocked:client-info", "D93F0B", "Waiting on client confirmation"},
+		{"squad:1-produto-arq", "5319E7", "Squad Mass Effect (Elend Venture): Produto, Arquitetura, UX e Copy"},
+		{"squad:2-linkbio-landing", "0E8A16", "Squad Zelda (Kvothe): Web, Link-in-Bio e Landing Pages (Ametista)"},
+		{"squad:3-sistema-completo", "1D76DB", "Squad Matrix (Paul Atreides): Sistema Completo (api/ + /admin)"},
+		{"squad:4-qa-sec-infra", "D93F0B", "Squad Ghost in the Shell (Yennefer de Vengerberg): QA, LGPD e CI"},
+		{"squad:5-documentacao", "0075CA", "Squad Avatar (Bilbo Bolseiro): Documentacao Tecnica, Runbooks e DevRel"},
 	}
 }
 

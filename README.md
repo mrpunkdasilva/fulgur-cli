@@ -8,20 +8,22 @@
   <strong>Steampunk Dark Fantasy CLI, interactive TUI, and built-in stdio MCP server for multi-project scaffolding, audits, and sprint workflows.</strong>
 </p>
 
-Named after *Fulgurite* (glass formed when lightning strikes sand), **Fulgur** replaces ad-hoc shell scripts with a single, tested, cross-platform binary designed for both humans and AI agents.
+Named after *Fulgurite* (glass formed when lightning strikes sand), **Lady Fulgur** replaces ad-hoc shell scripts with a single, tested, cross-platform binary designed for both humans and AI agents. She orchestrates scaffolding, policy gates, squad workspaces, and sprint workflows from one place.
 
 ---
 
 ## Features
 
-- **Lady Fulgur Steampunk Dark Fantasy TUI (`fulgur` / `fulgur tui`)**: burnt brownish-orange copper aesthetics, animated ASCII portrait (compact bust on short VS Code terminals), spinning brass gears, crackling lightning sparks, height-clamped scrollable panels, mouse-wheel support, and 5 interactive decks:
+- **Lady Fulgur Steampunk Dark Fantasy TUI (`fulgur` / `fulgur tui`)**: burnt brownish-orange copper aesthetics, animated ASCII portrait (compact bust on short VS Code terminals), spinning brass gears, crackling lightning sparks, height-clamped scrollable panels, mouse-wheel support, and 6 interactive decks:
   1. **`[1] Aether Deck`**: live project filter (`/`), boiler gauges, and real-time **Alchemical Dossier** (detected stack, Ametista version, Git state, spec radar, `[to confirm]` count).
   2. **`[2] Storm-Glass Lens`**: 5 inspection gates (`[a]` smart Ametista check, `[s]` project secrets, `[d]` Project Doctor, `[b]` Fleet Matrix, `[w]` workspace secrets) with scrollable reports and `←`/`→` pane focus.
   3. **`[3] Clockwork Forge`**: interactive wizard for all 7 blueprints (auto-filled with the active project, `Ctrl+P` to cycle realms, `Phantom Dry-Run` valve).
   4. **`[4] Scrum Chronicle`**: inspect `backlog.md` (`US-XX`), toggle `sprint-XX.md` checkboxes (`Space`) directly on disk, add stories (`n`), or create the next Sprint (`+`).
-  5. **`[5] Conduit & Codex`**: live list of all **14 stdio MCP tools**, 34 GitHub labels preview (`g`), and master `project-spine` health check (`v`).
+  5. **`[5] Conduit & Codex`**: live list of all **15 stdio MCP tools**, 39 GitHub labels preview (`g`), and master `project-spine` health check (`v`).
+  6. **`[6] Agent Deck`**: live roster across the 5 named squads (games/movies/cartoons) and fantasy/sci-fi book lead agents, task dispatch, and activity feed.
+- **Dedicated Squad Workspace TUI (`fulgur workspace`)**: interactive top bar with **Project Switcher** (`<`/`>`/`Ctrl+P` + mouse clicks) and **Squad Switcher** (`[`/`]`/`Ctrl+S` across *Todas*, *Squad Mass Effect*, *Squad Zelda*, *Squad Matrix*, *Squad Ghost in the Shell*, *Squad Avatar*), gravatar roster, returns, backlog, DM/`#geral` chat, and live `agy` execution.
 - **Single fast binary**: Go `1.23+` (`spf13/cobra`, `charmbracelet/bubbletea`, `charmbracelet/lipgloss`).
-- **Built-in MCP server (`fulgur mcp`)**: stdio JSON-RPC 2.0 server exposing all **14 operations** (`opala_*`) with zero extra runtime.
+- **Built-in MCP server (`fulgur mcp`)**: stdio JSON-RPC 2.0 server exposing all **15 operations** (`opala_*`) with zero extra runtime. She keeps CLI, TUI, and MCP aligned on a single source of truth.
 - **Agent-ready workspace**: includes `.mcp.json`, `opencode.json`, `AGENTS.md`, and `.agents/skills/` (`fulgur-cli`, `fulgur-dev`).
 
 ---
@@ -76,7 +78,9 @@ Global flags: `--root <path>` (overrides automatic `opala-consultoria` root disc
 
 | Task | Command | MCP Tool (`fulgur mcp`) |
 | :--- | :--- | :--- |
-| Launch 5-tab Steampunk TUI | `fulgur` or `fulgur tui` | *(interactive TUI)* |
+| Launch 6-tab Steampunk TUI | `fulgur` or `fulgur tui` | *(interactive TUI)* |
+| Launch interactive Squad Workspace TUI | `fulgur workspace [--project <slug>]` | *(workspace TUI)* |
+| List 5 named squads & fantasy/sci-fi agents | `fulgur agents squads` | `opala_squads` |
 | Display animated Lady Fulgur crest | `fulgur banner` | *(visual banner)* |
 | Deep project stack, Git & spec dossier | `fulgur inspect <slug\|dir>` | `opala_inspect_project` |
 | Show Sprint gauges & blockers | `fulgur status [slug\|path\|all]` | `opala_sprint_status` |
@@ -91,7 +95,7 @@ Global flags: `--root <path>` (overrides automatic `opala-consultoria` root disc
 | Create next numbered ADR | `fulgur new adr --project <dir> --title "<Title>"` | `opala_new_adr` |
 | Create LGPD case study draft | `fulgur new case-study --project <dir>` | `opala_new_case_study` |
 | Backfill missing specs in project | `fulgur new specs --project <slug\|dir>` | `opala_bootstrap_specs` |
-| Apply 34 standard GitHub labels | `fulgur github labels --repo <owner>/<repo>` | `opala_setup_github_labels` |
+| Apply 39 standard GitHub labels (roles + squads) | `fulgur github labels --repo <owner>/<repo>` | `opala_setup_github_labels` |
 | Start stdio MCP server | `fulgur mcp` | *(server mode)* |
 
 ---

@@ -1,6 +1,6 @@
 # MCP Guide
 
-Fulgur ships a built-in **Model Context Protocol (MCP)** server over `stdio` (`JSON-RPC 2.0`), requiring zero extra runtime or network ports.
+**Lady Fulgur** (`fulgur`) ships her built-in **Model Context Protocol (MCP)** server over `stdio` (`JSON-RPC 2.0`), requiring zero extra runtime or network ports.
 
 ## 1. Starting the Server
 
@@ -42,10 +42,11 @@ Supported MCP methods: `initialize` (protocol `2024-11-05`), `notifications/init
 }
 ```
 
-## 3. Exposed Tools (14)
+## 3. Exposed Tools (15)
 
 | Tool Name | Purpose | Required Args |
 | :--- | :--- | :--- |
+| `opala_squads` | Return the 5 named squads (games/movies/cartoons) & 16 fantasy/sci-fi agents | — |
 | `opala_sprint_status` | Report fronts, stories, blockers, and Sprint tasks | *(optional `target`)* |
 | `opala_inspect_project` | Deep stack, Ametista version, Git state, ADRs & spec radar | `project` |
 | `opala_check_ametista` | Smart `@opalacorp/ametista` compliance gate (`web/` or core lib) | `webDir` |
@@ -59,4 +60,4 @@ Supported MCP methods: `initialize` (protocol `2024-11-05`), `notifications/init
 | `opala_new_adr` | Create next `adr-XXX-<slug>.md` | `project`, `title` |
 | `opala_new_case_study` | Create LGPD-gated case study draft | `project` |
 | `opala_bootstrap_specs` | Non-destructively backfill missing `AGENTS.md`, `Makefile` & `spec/**` | `project` |
-| `opala_setup_github_labels` | Apply 34 standard GitHub labels via `gh` | `repo` |
+| `opala_setup_github_labels` | Apply 39 standard GitHub labels (roles + squads) via `gh` | `repo` |
