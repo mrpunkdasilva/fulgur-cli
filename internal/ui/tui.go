@@ -10,6 +10,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
+	"github.com/mrpunkdasilva/fulgur-cli/internal/agents"
 	"github.com/mrpunkdasilva/fulgur-cli/internal/checks"
 	"github.com/mrpunkdasilva/fulgur-cli/internal/ghlabels"
 	"github.com/mrpunkdasilva/fulgur-cli/internal/inspector"
@@ -25,7 +26,8 @@ const (
 	tabForge
 	tabChronicle
 	tabConduit
-	tabCount = 5
+	tabAgents
+	tabCount = 6
 )
 
 type tickMsg time.Time
@@ -95,6 +97,19 @@ type Model struct {
 	// Tab 5: Automaton Conduit & utilities
 	conduitScroll int
 	conduitNotice []string
+
+	// Tab 6: Agent Deck (PO -> Architect -> Devs via Antigravity ConversationService or local test mode)
+	agentClient      *agents.Client
+	agentRoster      []agents.Role
+	agentConvs       []agents.Conversation
+	agentFeed        []agents.FeedEvent
+	agentCursor      int
+	agentScrollY     int
+	agentModel       string
+	agentLive        bool
+	agentPrompting   bool
+	agentPromptRole  string
+	agentPromptInput string
 }
 
 // RunTUI launches Lady Fulgur's full-screen Steampunk Dark Fantasy Command Deck
@@ -122,6 +137,7 @@ func NewModel(root, version string, rootErr error) Model {
 	m.reloadProjects()
 	m.blueprints = defaultBlueprints(m.selectedProjectPath())
 	m.refreshSelectedProjectContext()
+	m.initAgentsTab()
 	return m
 }
 
@@ -132,7 +148,7 @@ func defaultBlueprints(projDir string) []blueprintKind {
 	return []blueprintKind{
 		{
 			name: "New Client Project",
-			desc: "Clone projects/_template with stack pruning & KPI wiring",
+			desc: "Clone project-spine with stack pruning & KPI wiring",
 			fields: []forgeField{
 				{label: "Slug (kebab-case)", value: "", placeholder: "acme-clinic"},
 				{label: "Project Name", value: "", placeholder: "Acme Clinic"},
@@ -292,7 +308,29 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.forgeBurst > 0 {
 			m.forgeBurst--
 		}
+		if m.advanceLocalAgents() {
+			m.persistLocalAgents()
+		}
 		return m, tickCmd()
+
+	case agentsRefreshMsg:
+		m.agentLive = msg.live
+		if msg.err != "" {
+			m.appendAgentFeed("err", "Refresh error: "+msg.err)
+		} else {
+			m.agentConvs = msg.convs
+			m.appendAgentFeed("info", fmt.Sprintf("Loaded %d conversation(s)", len(msg.convs)))
+		}
+		return m, nil
+
+	case agentsDispatchMsg:
+		if msg.err != "" {
+			m.appendAgentFeed("err", "Dispatch error: "+msg.err)
+		} else {
+			m.agentConvs = append([]agents.Conversation{msg.conv}, m.agentConvs...)
+			m.appendAgentFeed("dev", "LIVE dispatched: "+msg.conv.Title)
+		}
+		return m, nil
 
 	case auditResultMsg:
 		m.scanning = false
@@ -468,6 +506,11 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 
+	// Route prompt typing in Tab 6 (Agent Deck) before global shortcuts.
+	if m.activeTab == tabAgents && m.agentPrompting {
+		return m.handleAgentPromptKey(msg)
+	}
+
 	// Tab cycling works across every view.
 	if key == "tab" {
 		m.activeTab = (m.activeTab + 1) % tabCount
@@ -538,9 +581,16 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.activeTab = tabConduit
 		m.focusRight = true
 		return m, nil
+	case "6":
+		m.activeTab = tabAgents
+		m.focusRight = false
+		return m, m.cmdRefreshAgents()
 	case "r":
 		m.reloadProjects()
 		m.refreshSelectedProjectContext()
+		if m.activeTab == tabAgents {
+			return m, m.cmdRefreshAgents()
+		}
 		return m, nil
 	}
 
@@ -553,6 +603,8 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m.handleChronicleKeys(key)
 	case tabConduit:
 		return m.handleConduitKeys(key)
+	case tabAgents:
+		return m.handleAgentsKeys(key)
 	}
 	return m, nil
 }
@@ -843,11 +895,11 @@ func (m Model) handleConduitKeys(key string) (tea.Model, tea.Cmd) {
 		m.conduitScroll++
 	case "v":
 		if m.root != "" {
-			rep, err := checks.CheckProjectDoctor(filepath.Join(m.root, "projects", "_template"))
+			rep, err := checks.CheckProjectDoctor(filepath.Join(m.root, "project-spine"))
 			if err != nil {
 				m.conduitNotice = []string{StyleTextFail.Render("Template check error: " + err.Error())}
 			} else {
-				m.conduitNotice = FormatCheckLines("Master _template Health", rep, m.root, 60)
+				m.conduitNotice = FormatCheckLines("Master project-spine Health", rep, m.root, 60)
 				m.conduitScroll = 0
 			}
 		}
@@ -994,6 +1046,8 @@ func (m Model) View() string {
 		body = m.renderChronicleView()
 	case tabConduit:
 		body = m.renderConduitView()
+	case tabAgents:
+		body = m.renderAgentsView()
 	}
 
 	footer := m.renderFooter()
@@ -1100,6 +1154,7 @@ func (m Model) renderTabs() string {
 		"[3] CLOCKWORK FORGE",
 		"[4] SCRUM CHRONICLE",
 		"[5] CONDUIT & CODEX",
+		"[6] AGENT DECK",
 	}
 	var rendered []string
 	for i, lbl := range labels {
@@ -1483,7 +1538,7 @@ func (m Model) renderConduitView() string {
 	leftLines = append(leftLines,
 		StyleMuted.Render("Stdio MCP: fulgur mcp --root <path>"),
 		StyleKeyHint.Render("[g]")+" "+StyleParchment.Render("Preview 34 GitHub Labels"),
-		StyleKeyHint.Render("[v]")+" "+StyleParchment.Render("Verify _template Health"),
+		StyleKeyHint.Render("[v]")+" "+StyleParchment.Render("Verify project-spine Health"),
 	)
 	leftBox := renderFixedBox(leftLines, leftInnerW, budget, 0, false, false)
 
@@ -1494,7 +1549,7 @@ func (m Model) renderConduitView() string {
 		{"opala_check_secrets", "Scan for .env vials & leaked tokens"},
 		{"opala_check_doctor", "Specs, [to confirm], Writerside XML & Git"},
 		{"opala_fleet_audit", "Batch multi-gate sweep across all realms"},
-		{"opala_new_project", "Scaffold client project from _template"},
+		{"opala_new_project", "Scaffold client project from project-spine"},
 		{"opala_new_feature", "Forge Ametista-only MVVM web feature"},
 		{"opala_new_api_module", "Forge Clean Architecture API module"},
 		{"opala_new_sprint", "Create next sprint-XX & retro-XX pair"},
@@ -1552,7 +1607,7 @@ func (m Model) renderFooter() string {
 			upDownRole = "Scroll Pane"
 		}
 		hints = []string{
-			StyleKeyHint.Render("[1-5/Tab]") + " Deck",
+			StyleKeyHint.Render("[1-6/Tab]") + " Deck",
 			StyleKeyHint.Render("[←/→]") + " Switch Pane",
 			StyleKeyHint.Render("[↑/↓/Wheel]") + " " + upDownRole,
 			StyleKeyHint.Render("[/]") + " Filter",
