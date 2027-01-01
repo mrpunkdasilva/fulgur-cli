@@ -7,7 +7,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 )
 
-func TestWorkspaceTopBarSquadAndProjectNavigation(t *testing.T) {
+func TestWorkspaceTopBarSquadDrillDownAndProjectPicker(t *testing.T) {
 	m := NewWorkspaceModel("", "v0.3.0", "hotel-gold-park")
 	m.projects = []string{"ametista", "hotel-gold-park", "fulgur"}
 	m.projIdx = 1
@@ -16,48 +16,56 @@ func TestWorkspaceTopBarSquadAndProjectNavigation(t *testing.T) {
 	u, _ := m.Update(tea.WindowSizeMsg{Width: 132, Height: 30})
 	m = u.(WorkspaceModel)
 
+	// Level 1 default: Squads list
 	view := m.View()
 	if !strings.Contains(view, "hotel-gold-park") || !strings.Contains(view, "(2/3)") {
 		t.Fatalf("expected top bar to show active project and counter (2/3), got:\n%s", view)
 	}
-	for _, label := range []string{"Todas (8)", "Mass Effect (4)", "Zelda (1)", "Matrix (1)", "Ghost in the Shell (1)", "Avatar (1)"} {
-		if !strings.Contains(view, label) {
-			t.Fatalf("expected squad tab %q in top bar, got:\n%s", label, view)
+	if !strings.Contains(view, "SQUADS (5)") {
+		t.Fatalf("expected SQUADS (5) list on initial view, got:\n%s", view)
+	}
+	for _, sq := range []string{"Squad Mass Effect", "Squad Zelda", "Squad Matrix", "Squad Ghost in the Shell", "Squad Avatar"} {
+		if !strings.Contains(view, sq) {
+			t.Fatalf("expected squad %q in Squads list, got:\n%s", sq, view)
 		}
 	}
 
-	// Switch to next squad (Squad Mass Effect -> 4 members)
-	u, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{']'}})
+	// Move down to Squad Zelda and press Enter to drill in
+	u, _ = m.Update(tea.KeyMsg{Type: tea.KeyDown})
 	m = u.(WorkspaceModel)
-	if m.activeSquadName() != "Squad Mass Effect" || len(m.visibleMemberIndices()) != 4 {
-		t.Fatalf("expected Squad Mass Effect with 4 members, got %q (%d)", m.activeSquadName(), len(m.visibleMemberIndices()))
+	u, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
+	m = u.(WorkspaceModel)
+	if !m.inSquad || m.activeSquadName() != "Squad Zelda" || m.members[m.selectedMemberIndex()].Name != "Kvothe" {
+		t.Fatalf("expected drill-down into Squad Zelda -> Kvothe, got inSquad=%v squad=%q", m.inSquad, m.activeSquadName())
+	}
+	if !strings.Contains(m.View(), "Voltar") {
+		t.Fatalf("expected Back/Voltar hint inside squad view")
 	}
 
-	// Switch to Squad Zelda -> Kvothe
-	u, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{']'}})
+	// Esc returns to Squads list
+	u, _ = m.Update(tea.KeyMsg{Type: tea.KeyEsc})
 	m = u.(WorkspaceModel)
-	if m.activeSquadName() != "Squad Zelda" || m.members[m.selectedMemberIndex()].Name != "Kvothe" {
-		t.Fatalf("expected Squad Zelda -> Kvothe, got %q -> %q", m.activeSquadName(), m.members[m.selectedMemberIndex()].Name)
+	if m.inSquad {
+		t.Fatalf("expected Esc to return from squad members to squads list")
 	}
 
-	// Switch to Squad Matrix -> Paul Atreides, and add a backend dev with '+'
-	u, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{']'}})
+	// '/' opens Project Picker, typing "ful" filters to "fulgur", Enter switches project
+	u, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'/'}})
 	m = u.(WorkspaceModel)
-	if m.activeSquadName() != "Squad Matrix" || m.members[m.selectedMemberIndex()].Name != "Paul Atreides" {
-		t.Fatalf("expected Squad Matrix -> Paul Atreides, got %q -> %q", m.activeSquadName(), m.members[m.selectedMemberIndex()].Name)
+	if !m.projPicker {
+		t.Fatalf("expected '/' to open project picker")
 	}
-	u, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'+'}})
+	for _, ch := range "ful" {
+		u, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{ch}})
+		m = u.(WorkspaceModel)
+	}
+	u, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
 	m = u.(WorkspaceModel)
-	if len(m.visibleMemberIndices()) != 2 {
-		t.Fatalf("expected 2 members in Squad Matrix after '+', got %d", len(m.visibleMemberIndices()))
+	if m.projPicker || m.project != "fulgur" {
+		t.Fatalf("expected project picker to switch to 'fulgur', got projPicker=%v project=%q", m.projPicker, m.project)
 	}
 
-	// Cycle project forward and backward via '>' and '<'
-	u, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'>'}})
-	m = u.(WorkspaceModel)
-	if m.project != "fulgur" {
-		t.Fatalf("expected project 'fulgur' after '>', got %q", m.project)
-	}
+	// '<' switches project backward cleanly
 	u, _ = m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'<'}})
 	m = u.(WorkspaceModel)
 	if m.project != "hotel-gold-park" {

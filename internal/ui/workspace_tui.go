@@ -92,6 +92,11 @@ type WorkspaceModel struct {
 	projIdx      int
 	squads       []string
 	squadIdx     int
+	squadCur     int
+	inSquad      bool
+	projPicker   bool
+	projFilter   string
+	projPickCur  int
 	width        int
 	height       int
 	frame        int
@@ -606,6 +611,53 @@ func (m WorkspaceModel) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, tea.Quit
 	}
 
+	if m.projPicker {
+		filtered := m.filteredProjects()
+		switch key {
+		case "esc":
+			m.projPicker = false
+			m.projFilter = ""
+			m.leftScroll = 0
+			return m, nil
+		case "ctrl+u":
+			m.projFilter = ""
+			m.projPickCur = 0
+			return m, nil
+		case "backspace":
+			if len(m.projFilter) > 0 {
+				r := []rune(m.projFilter)
+				m.projFilter = string(r[:len(r)-1])
+				m.projPickCur = 0
+			}
+			return m, nil
+		case "up", "ctrl+k":
+			if m.projPickCur > 0 {
+				m.projPickCur--
+			}
+			return m, nil
+		case "down", "ctrl+j":
+			if m.projPickCur < len(filtered)-1 {
+				m.projPickCur++
+			}
+			return m, nil
+		case "enter":
+			if len(filtered) > 0 {
+				chosen := filtered[clampInt(m.projPickCur, 0, len(filtered)-1)]
+				m.selectProjectByName(chosen)
+			}
+			m.projPicker = false
+			m.projFilter = ""
+			m.leftScroll = 0
+			return m, nil
+		default:
+			if msg.Type == tea.KeyRunes || msg.Type == tea.KeySpace {
+				m.projFilter += string(msg.Runes)
+				m.projPickCur = 0
+			}
+			return m, nil
+		}
+	}
+
 	if m.inputMode {
 		switch key {
 		case "esc":
@@ -675,6 +727,16 @@ func (m WorkspaceModel) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		if m.activeMenu == wsMenuReturns && m.returnDetail {
 			m.returnDetail = false
 			m.rightScroll = 0
+		} else if m.inSquad {
+			m.inSquad = false
+			m.squadIdx = 0
+			m.leftScroll = 0
+		}
+	case "backspace":
+		if !m.focusRight && m.inSquad {
+			m.inSquad = false
+			m.squadIdx = 0
+			m.leftScroll = 0
 		}
 	case "up", "k":
 		if m.focusRight {
@@ -686,6 +748,13 @@ func (m WorkspaceModel) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 				m.msgCur--
 			} else if m.rightScroll > 0 {
 				m.rightScroll--
+			}
+		} else if !m.inSquad {
+			if m.squadCur > 0 {
+				m.squadCur--
+				if m.squadCur*3 < m.leftScroll {
+					m.leftScroll = maxInt(0, m.squadCur*3)
+				}
 			}
 		} else if m.memberCur > 0 {
 			m.memberCur--
@@ -704,6 +773,14 @@ func (m WorkspaceModel) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			} else {
 				m.rightScroll++
 			}
+		} else if !m.inSquad {
+			if m.squadCur < len(m.squads)-2 {
+				m.squadCur++
+				budget := maxInt(6, m.height-9)
+				if (m.squadCur+1)*3 > m.leftScroll+budget {
+					m.leftScroll = maxInt(0, (m.squadCur+1)*3-budget)
+				}
+			}
 		} else if vis := m.visibleMemberIndices(); m.memberCur < len(vis)-1 {
 			m.memberCur++
 			budget := maxInt(6, m.height-9)
@@ -711,13 +788,27 @@ func (m WorkspaceModel) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 				m.leftScroll = maxInt(0, (m.memberCur+1)*3-budget)
 			}
 		}
+	case "/":
+		m.projPicker = true
+		m.projFilter = ""
+		m.projPickCur = 0
+		m.focusRight = false
+		m.leftScroll = 0
 	case "[":
-		m.switchSquad(m.squadIdx - 1)
+		if m.inSquad {
+			m.switchSquad(m.squadIdx - 1)
+		} else if len(m.squads) > 1 {
+			m.squadCur = (m.squadCur - 1 + len(m.squads) - 1) % (len(m.squads) - 1)
+		}
 	case "]", "ctrl+s":
-		m.switchSquad(m.squadIdx + 1)
+		if m.inSquad {
+			m.switchSquad(m.squadIdx + 1)
+		} else if len(m.squads) > 1 {
+			m.squadCur = (m.squadCur + 1) % (len(m.squads) - 1)
+		}
 	case "<":
 		m.switchProject(-1)
-	case ">", "ctrl+p":
+	case ">", "P", "ctrl+p":
 		m.switchProject(1)
 	case "p":
 		m.activeMenu = wsMenuSend
@@ -746,8 +837,19 @@ func (m WorkspaceModel) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.chatAll = !m.chatAll
 			m.rightScroll = 0
 		}
-	case "i", "enter":
-		if m.activeMenu == wsMenuReturns && len(m.returns) > 0 {
+	case "i":
+		if m.activeMenu == wsMenuMessages {
+			m.inputMode = true
+			m.inputTarget = "CHAT"
+			m.inputText = ""
+		} else if m.activeMenu == wsMenuReturns && len(m.returns) > 0 {
+			m.returnDetail = !m.returnDetail
+			m.rightScroll = 0
+		}
+	case "enter":
+		if !m.focusRight && !m.inSquad {
+			m.openSquad(m.squadCur + 1)
+		} else if m.activeMenu == wsMenuReturns && len(m.returns) > 0 {
 			m.returnDetail = !m.returnDetail
 			m.rightScroll = 0
 		} else if m.activeMenu == wsMenuMessages {
@@ -819,15 +921,65 @@ func (m *WorkspaceModel) switchProject(delta int) {
 	m.reloadProjectData()
 }
 
-func (m *WorkspaceModel) switchSquad(idx int) {
-	if len(m.squads) == 0 {
-		return
+func (m WorkspaceModel) filteredProjects() []string {
+	q := strings.ToLower(strings.TrimSpace(m.projFilter))
+	if q == "" {
+		return m.projects
 	}
-	n := len(m.squads)
-	m.squadIdx = ((idx % n) + n) % n
+	var out []string
+	for _, p := range m.projects {
+		if strings.Contains(strings.ToLower(p), q) {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+func (m *WorkspaceModel) selectProjectByName(name string) {
+	for i, p := range m.projects {
+		if p == name {
+			if i == m.projIdx {
+				return
+			}
+			m.saveWorkspaceState()
+			m.projIdx = i
+			m.project = p
+			m.returns = nil
+			m.messages = nil
+			m.memberCur = 0
+			m.leftScroll = 0
+			m.returnCur = 0
+			m.returnDetail = false
+			m.rightScroll = 0
+			m.loadWorkspaceState()
+			m.reloadProjectData()
+			return
+		}
+	}
+}
+
+func (m *WorkspaceModel) openSquad(idx int) {
+	if idx < 1 {
+		idx = 1
+	}
+	if idx >= len(m.squads) {
+		idx = len(m.squads) - 1
+	}
+	m.squadIdx = idx
+	m.squadCur = idx - 1
+	m.inSquad = true
 	m.memberCur = 0
 	m.leftScroll = 0
 	m.rightScroll = 0
+}
+
+func (m *WorkspaceModel) switchSquad(idx int) {
+	if len(m.squads) <= 1 {
+		return
+	}
+	n := len(m.squads) - 1 // exclude "Todas" when cycling squads
+	pos := ((idx - 1)%n + n) % n
+	m.openSquad(pos + 1)
 }
 
 func (m *WorkspaceModel) addDevForActiveSquad() {
@@ -1017,7 +1169,7 @@ func (m *WorkspaceModel) submitWorkspaceInput(target, text string) tea.Cmd {
 
 func (m WorkspaceModel) View() string {
 	topBar := m.renderWsTopBar()
-	budget := maxInt(10, m.height-6)
+	budget := maxInt(10, m.height-5)
 
 	leftTotalW := 42
 	if m.width < 100 {
@@ -1091,6 +1243,24 @@ func (m WorkspaceModel) squadCount(sq string) int {
 	return n
 }
 
+func (m WorkspaceModel) squadLeadAndStatus(sq string) (string, int, int) {
+	lead := ""
+	total := 0
+	working := 0
+	for _, mem := range m.members {
+		if mem.Squad == sq {
+			if lead == "" {
+				lead = mem.Name
+			}
+			total++
+			if mem.Status == "WORKING" {
+				working++
+			}
+		}
+	}
+	return lead, total, working
+}
+
 func (m WorkspaceModel) renderWsTopBar() string {
 	gear := GearFrames[(m.frame/2)%len(GearFrames)]
 	proj := m.project
@@ -1105,57 +1275,99 @@ func (m WorkspaceModel) renderWsTopBar() string {
 	}
 
 	innerW := maxInt(40, m.width-4)
-
-	// Row 1: Brand + interactive Project Switcher strip + Live status
-	projStrip := StyleBadgeCopper.Render(proj)
+	projBlock := StyleBadgeCopper.Render(proj)
 	if len(m.projects) > 1 {
-		prevIdx := (m.projIdx - 1 + len(m.projects)) % len(m.projects)
-		nextIdx := (m.projIdx + 1) % len(m.projects)
 		counter := StyleMuted.Render(fmt.Sprintf("(%d/%d)", m.projIdx+1, len(m.projects)))
-		projStrip = fmt.Sprintf("%s %s %s %s %s",
+		projBlock = fmt.Sprintf("%s %s %s %s  %s",
 			StyleKeyHint.Render("◀ [<]"),
-			StyleMuted.Render(m.projects[prevIdx]+" ·"),
 			StyleTabActive.Render(proj),
 			counter,
-			StyleMuted.Render("· "+m.projects[nextIdx])+" "+StyleKeyHint.Render("[>] ▶"),
+			StyleKeyHint.Render("[>] ▶"),
+			StyleMuted.Render("[/] Lista de Projetos"),
 		)
 	}
-	row1Left := fmt.Sprintf("%s %s  │  %s",
+
+	left := fmt.Sprintf("%s %s  │  %s",
 		StyleBrassBold.Render(gear),
 		StyleBurntOrange.Render("FULGUR WORKSPACE"),
-		projStrip,
+		projBlock,
 	)
-	gap1 := maxInt(2, innerW-lipgloss.Width(row1Left)-lipgloss.Width(mode))
-	row1 := ansi.Truncate(row1Left+strings.Repeat(" ", gap1)+mode, innerW, "…")
-
-	// Row 2: Squad Switcher strip
-	var squadTabs []string
-	for i, sq := range m.squads {
-		lbl := fmt.Sprintf("%s (%d)", shortSquadLabel(sq), m.squadCount(sq))
-		if i == m.squadIdx {
-			squadTabs = append(squadTabs, StyleTabActive.Render(lbl))
-		} else {
-			squadTabs = append(squadTabs, StyleTabInactive.Render(lbl))
-		}
-	}
-	row2 := ansi.Truncate(
-		StyleBrassBold.Render("SQUADS ")+StyleKeyHint.Render("[/]")+"  "+strings.Join(squadTabs, " "),
-		innerW,
-		"…",
-	)
-
-	return StyleRivetCard.Render(row1 + "\n" + row2)
+	gap := maxInt(2, innerW-lipgloss.Width(left)-lipgloss.Width(mode))
+	line := ansi.Truncate(left+strings.Repeat(" ", gap)+mode, innerW, "…")
+	return StyleRivetCard.Render(line)
 }
 
 func (m WorkspaceModel) renderLeftRoster(innerW int) []string {
 	contentW := maxInt(16, innerW-2)
-	vis := m.visibleMemberIndices()
-	title := strings.ToUpper(m.activeSquadName())
-	if m.squadIdx == 0 {
-		title = "TODAS AS SQUADS"
+
+	// Mode 1: Project Picker ('/' or click top bar)
+	if m.projPicker {
+		filtered := m.filteredProjects()
+		lines := []string{
+			StyleBurntOrange.Render("◆ PROJETOS") + "  " + StyleKeyHint.Render("[Esc] Fechar"),
+			StyleUmber.Render(strings.Repeat("─", contentW)),
+			StyleBrightSpark.Render("Filtro: " + m.projFilter + "█"),
+			"",
+		}
+		if len(filtered) == 0 {
+			lines = append(lines, StyleMuted.Render("  Nenhum projeto encontrado."))
+			return lines
+		}
+		for i, p := range filtered {
+			cur := "  "
+			st := StyleParchment
+			if i == m.projPickCur {
+				cur = StyleBrightSpark.Render("▸ ")
+				st = StyleBrassBold
+			}
+			activeTag := ""
+			if p == m.project {
+				activeTag = " " + StyleTextOK.Render("(ativo)")
+			}
+			lines = append(lines, cur+st.Render(p)+activeTag)
+		}
+		return lines
 	}
+
+	// Mode 2: Squads List (Level 1 — default)
+	if !m.inSquad {
+		lines := []string{
+			StyleBurntOrange.Render(fmt.Sprintf("◆ SQUADS (%d)", maxInt(0, len(m.squads)-1))) + " " + StyleMuted.Render("[Enter] Abrir") + focusBadge(!m.focusRight),
+			StyleUmber.Render(strings.Repeat("─", contentW)),
+		}
+		for idx := 1; idx < len(m.squads); idx++ {
+			sq := m.squads[idx]
+			sel := (idx - 1) == m.squadCur
+			lead, total, working := m.squadLeadAndStatus(sq)
+
+			statusText := StyleMuted.Render("IDLE")
+			if working > 0 {
+				statusText = StyleTextOK.Render(fmt.Sprintf("%d WORKING", working))
+			}
+
+			prefix := "  "
+			titleStyle := StyleParchment
+			borderStyle := StyleUmber
+			if sel {
+				prefix = StyleBrightSpark.Render("▸ ")
+				titleStyle = StyleBrassBold
+				borderStyle = StyleBrightSpark
+			}
+
+			lines = append(lines,
+				fmt.Sprintf("%s%s  %s", prefix, titleStyle.Render(sq), statusText),
+				fmt.Sprintf("    %s %s · %d agente(s)", StyleBadgeCopper.Render(shortSquadLabel(sq)), StyleMuted.Render(lead), total),
+				borderStyle.Render("  "+strings.Repeat("·", maxInt(8, contentW-4))),
+			)
+		}
+		return lines
+	}
+
+	// Mode 3: Squad Members (Level 2 — inside selected Squad)
+	vis := m.visibleMemberIndices()
+	title := strings.ToUpper(shortSquadLabel(m.activeSquadName()))
 	lines := []string{
-		StyleBurntOrange.Render(fmt.Sprintf("◆ %s (%d)", title, len(vis))) + focusBadge(!m.focusRight),
+		StyleKeyHint.Render("[← Esc] Voltar") + "  " + StyleBurntOrange.Render(fmt.Sprintf("◆ %s (%d)", title, len(vis))) + focusBadge(!m.focusRight),
 		StyleUmber.Render(strings.Repeat("─", contentW)),
 	}
 
@@ -1382,7 +1594,7 @@ func (m WorkspaceModel) renderRightWorkspace(innerW int) []string {
 		}
 
 		// Pin clean input bar at bottom of the chat pane
-		budget := maxInt(10, m.height-6)
+		budget := maxInt(10, m.height-5)
 		for len(lines) < budget-4 {
 			lines = append(lines, "")
 		}
@@ -1574,33 +1786,27 @@ func (m WorkspaceModel) handleWsMouse(msg tea.MouseMsg) (tea.Model, tea.Cmd) {
 		if msg.Action != tea.MouseActionPress {
 			return m, nil
 		}
-		// Top bar row 1: Project Strip (< prev | active | next >)
+		// Top bar row 1: Project Strip (< prev | active [/] | next >)
 		if msg.Y == 1 {
-			if msg.X < m.width/2 {
+			if msg.X < 28 {
+				m.projPicker = !m.projPicker
+				m.projFilter = ""
+				m.projPickCur = 0
+			} else if msg.X < m.width/2-4 {
 				m.switchProject(-1)
+			} else if msg.X > m.width-28 {
+				m.projPicker = !m.projPicker
+				m.projFilter = ""
+				m.projPickCur = 0
 			} else {
 				m.switchProject(1)
 			}
 			return m, nil
 		}
-		// Top bar row 2: Squad Switcher Strip
-		if msg.Y == 2 {
-			cursorX := 13 // width of "SQUADS [/]  " + left card padding
-			for i, sq := range m.squads {
-				lbl := fmt.Sprintf(" %s (%d) ", shortSquadLabel(sq), m.squadCount(sq))
-				w := lipgloss.Width(lbl)
-				if msg.X >= cursorX && msg.X < cursorX+w {
-					m.switchSquad(i)
-					return m, nil
-				}
-				cursorX += w + 1
-			}
-			return m, nil
-		}
 		if onRight {
 			m.focusRight = true
-			// Row 5 inside the top of the right panel holds the menu tabs
-			if msg.Y == 5 {
+			// Row 4 inside the top of the right panel holds the menu tabs
+			if msg.Y == 4 {
 				relX := msg.X - leftTotalW - 2
 				switch {
 				case relX >= 0 && relX < 18:
@@ -1623,10 +1829,45 @@ func (m WorkspaceModel) handleWsMouse(msg tea.MouseMsg) (tea.Model, tea.Cmd) {
 			}
 		} else {
 			m.focusRight = false
-			// Roster starts around Y=7, 3 rows per member
-			if msg.Y >= 7 {
+			if m.projPicker {
+				// Project picker items start at Y == 8
+				if msg.Y == 4 {
+					m.projPicker = false
+					return m, nil
+				}
+				if msg.Y >= 8 {
+					filtered := m.filteredProjects()
+					idx := msg.Y - 8 + m.leftScroll
+					if idx >= 0 && idx < len(filtered) {
+						m.selectProjectByName(filtered[idx])
+						m.projPicker = false
+						m.projFilter = ""
+						m.leftScroll = 0
+					}
+				}
+				return m, nil
+			}
+			if !m.inSquad {
+				// Squads list starts at Y == 6 (3 rows per squad)
+				if msg.Y >= 6 {
+					idx := (msg.Y - 6 + m.leftScroll) / 3
+					if idx >= 0 && idx < len(m.squads)-1 {
+						m.openSquad(idx + 1)
+					}
+				}
+				return m, nil
+			}
+			// Inside a Squad: clicking top header row (Y == 4) goes back to Squads list
+			if msg.Y == 4 {
+				m.inSquad = false
+				m.squadIdx = 0
+				m.leftScroll = 0
+				return m, nil
+			}
+			// Roster members start at Y == 6 (3 rows per member)
+			if msg.Y >= 6 {
 				vis := m.visibleMemberIndices()
-				idx := (msg.Y - 7 + m.leftScroll) / 3
+				idx := (msg.Y - 6 + m.leftScroll) / 3
 				if idx >= 0 && idx < len(vis) {
 					m.memberCur = idx
 				}
@@ -1639,6 +1880,13 @@ func (m WorkspaceModel) handleWsMouse(msg tea.MouseMsg) (tea.Model, tea.Cmd) {
 func (m WorkspaceModel) renderWsFooter() string {
 	var hints []string
 	switch {
+	case m.projPicker:
+		hints = []string{
+			StyleKeyHint.Render("[Digite]") + " Filtrar",
+			StyleKeyHint.Render("[↑/↓]") + " Selecionar",
+			StyleKeyHint.Render("[Enter]") + " Abrir Projeto",
+			StyleKeyHint.Render("[Esc]") + " Fechar",
+		}
 	case m.inputMode:
 		hints = []string{
 			StyleKeyHint.Render("[Enter]") + " Enviar",
@@ -1669,16 +1917,25 @@ func (m WorkspaceModel) renderWsFooter() string {
 			StyleKeyHint.Render("[q]") + " Sair",
 		}
 	default:
-		hints = []string{
-			StyleKeyHint.Render("[1-5/Tab]") + " Menu",
-			StyleKeyHint.Render("[ [/] ]") + " Squad",
-			StyleKeyHint.Render("[</>/Ctrl+P]") + " Projeto",
-			StyleKeyHint.Render("[←/→]") + " Painel",
-			StyleKeyHint.Render("[↑/↓]") + " Navegar",
-			StyleKeyHint.Render("[p]") + " PO",
-			StyleKeyHint.Render("[a]") + " Arch",
-			StyleKeyHint.Render("[+]") + " +Dev",
-			StyleKeyHint.Render("[q]") + " Sair",
+		if m.inSquad {
+			hints = []string{
+				StyleKeyHint.Render("[Esc/⌫]") + " Voltar Squads",
+				StyleKeyHint.Render("[↑/↓]") + " Agente",
+				StyleKeyHint.Render("[/]") + " Projetos",
+				StyleKeyHint.Render("[</>]") + " Trocar Proj",
+				StyleKeyHint.Render("[1-5/Tab]") + " Menu",
+				StyleKeyHint.Render("[+]") + " +Dev",
+				StyleKeyHint.Render("[q]") + " Sair",
+			}
+		} else {
+			hints = []string{
+				StyleKeyHint.Render("[↑/↓]") + " Squad",
+				StyleKeyHint.Render("[Enter/Click]") + " Abrir Squad",
+				StyleKeyHint.Render("[/]") + " Projetos",
+				StyleKeyHint.Render("[</>]") + " Trocar Proj",
+				StyleKeyHint.Render("[1-5/Tab]") + " Menu",
+				StyleKeyHint.Render("[q]") + " Sair",
+			}
 		}
 	}
 	return ansi.Truncate(" "+StyleMuted.Render(strings.Join(hints, " · ")), maxInt(40, m.width), "…")
