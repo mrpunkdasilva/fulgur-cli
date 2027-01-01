@@ -36,13 +36,13 @@ Running bare `fulgur` (or `fulgur tui`) in an interactive terminal opens **Lady 
 | `[2]` | **Storm-Glass Lens** | Runs 5 live gates (`[a]` smart Ametista, `[s]` project secrets, `[d]` Project Doctor, `[b]` Fleet Matrix, `[w]` workspace secrets) with scrollable reports and `←`/`→` pane focus. |
 | `[3]` | **Clockwork Forge** | Interactive wizard for all 7 blueprints (auto-filled with the active project, `Ctrl+P` to switch realms, `Phantom Dry-Run` valve). |
 | `[4]` | **Scrum Chronicle** | View `backlog.md` (`US-XX`), toggle `sprint-XX.md` checkboxes (`Space`) directly on disk, add stories (`n`), or create the next Sprint (`+`). |
-| `[5]` | **Conduit & Codex** | Inspect all **14 stdio MCP tools**, preview 34 GitHub labels (`g`), or check master `_template` health (`v`). |
+| `[5]` | **Conduit & Codex** | Inspect all **14 stdio MCP tools**, preview 34 GitHub labels (`g`), or check master `project-spine` health (`v`). |
 
 Run `fulgur banner` to display Lady Fulgur's animated ASCII portrait and wordmark directly in your terminal.
 
 ### Global Flags
 
-- `--root <path>` — override automatic `opala-consultoria` root detection (walks up to find `projects/_template/`).
+- `--root <path>` — override automatic `opala-consultoria` root detection (walks up to find `project-spine/`).
 - `--json` — emit pure JSON for scripts and automation (disables banners, colors, and animations).
 - `--no-anim` — disable clockwork terminal animations while keeping copper styling.
 - `--version` — print the semantic version.

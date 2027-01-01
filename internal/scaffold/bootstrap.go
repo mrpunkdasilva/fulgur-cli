@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// BootstrapSpecsOptions configures non-destructive spec backfilling from _template.
+// BootstrapSpecsOptions configures non-destructive spec backfilling from project-spine.
 type BootstrapSpecsOptions struct {
 	Root       string `json:"root"`
 	ProjectDir string `json:"project"`
@@ -18,7 +18,7 @@ type BootstrapSpecsOptions struct {
 }
 
 // BootstrapSpecs copies any missing AGENTS.md or spec/** files from
-// projects/_template into an existing project without overwriting existing files.
+// project-spine into an existing project without overwriting existing files.
 func BootstrapSpecs(opts BootstrapSpecsOptions) ([]string, error) {
 	if opts.Root == "" {
 		return nil, errors.New("opala-consultoria root is required")
@@ -27,7 +27,7 @@ func BootstrapSpecs(opts BootstrapSpecsOptions) ([]string, error) {
 		return nil, fmt.Errorf("project directory not found: %s", opts.ProjectDir)
 	}
 
-	templateDir := filepath.Join(opts.Root, "projects", "_template")
+	templateDir := filepath.Join(opts.Root, "project-spine")
 	if !isDir(templateDir) {
 		return nil, fmt.Errorf("template directory not found: %s", templateDir)
 	}

@@ -19,7 +19,7 @@ Named after *Fulgurite* (glass formed when lightning strikes sand), **Fulgur** r
   2. **`[2] Storm-Glass Lens`**: 5 inspection gates (`[a]` smart Ametista check, `[s]` project secrets, `[d]` Project Doctor, `[b]` Fleet Matrix, `[w]` workspace secrets) with scrollable reports and `←`/`→` pane focus.
   3. **`[3] Clockwork Forge`**: interactive wizard for all 7 blueprints (auto-filled with the active project, `Ctrl+P` to cycle realms, `Phantom Dry-Run` valve).
   4. **`[4] Scrum Chronicle`**: inspect `backlog.md` (`US-XX`), toggle `sprint-XX.md` checkboxes (`Space`) directly on disk, add stories (`n`), or create the next Sprint (`+`).
-  5. **`[5] Conduit & Codex`**: live list of all **14 stdio MCP tools**, 34 GitHub labels preview (`g`), and master `_template` health check (`v`).
+  5. **`[5] Conduit & Codex`**: live list of all **14 stdio MCP tools**, 34 GitHub labels preview (`g`), and master `project-spine` health check (`v`).
 - **Single fast binary**: Go `1.23+` (`spf13/cobra`, `charmbracelet/bubbletea`, `charmbracelet/lipgloss`).
 - **Built-in MCP server (`fulgur mcp`)**: stdio JSON-RPC 2.0 server exposing all **14 operations** (`opala_*`) with zero extra runtime.
 - **Agent-ready workspace**: includes `.mcp.json`, `opencode.json`, `AGENTS.md`, and `.agents/skills/` (`fulgur-cli`, `fulgur-dev`).

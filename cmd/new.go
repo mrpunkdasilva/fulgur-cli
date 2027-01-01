@@ -18,7 +18,7 @@ func init() {
 	var projOpts scaffold.ProjectOptions
 	projectCmd := &cobra.Command{
 		Use:   "project",
-		Short: "Scaffold a new client project from projects/_template",
+		Short: "Scaffold a new client project from project-spine",
 		Run: func(cmd *cobra.Command, args []string) {
 			root, err := resolveRoot()
 			if err != nil {

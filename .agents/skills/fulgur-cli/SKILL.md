@@ -12,7 +12,7 @@ Use this skill whenever interacting with **Opala Consultoria** workspaces via `f
 
 ## Mandatory Pre-Checks
 
-1. Confirm whether you are running inside an `opala-consultoria` workspace (auto-detected by walking up to `projects/_template/`) or pass `--root <path>`.
+1. Confirm whether you are running inside an `opala-consultoria` workspace (auto-detected by walking up to `project-spine/`) or pass `--root <path>`.
 2. Prefer `--dry-run` (or `dryRun: true` in MCP) before scaffolding projects, features, API modules, or GitHub labels into a new target.
 3. Never commit `.env` files, tokens, or client PII generated during demos or tests.
 

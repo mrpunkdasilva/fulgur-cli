@@ -25,7 +25,7 @@ func FindRoot(explicit string) (string, error) {
 		if isOpalaRoot(abs) {
 			return abs, nil
 		}
-		return "", errors.New("explicit --root does not contain projects/_template: " + abs)
+		return "", errors.New("explicit --root does not contain project-spine: " + abs)
 	}
 
 	dir, err := os.Getwd()
@@ -42,11 +42,11 @@ func FindRoot(explicit string) (string, error) {
 		}
 		dir = parent
 	}
-	return "", errors.New("could not locate opala-consultoria root (missing projects/_template)")
+	return "", errors.New("could not locate opala-consultoria root (missing project-spine)")
 }
 
 func isOpalaRoot(dir string) bool {
-	info, err := os.Stat(filepath.Join(dir, "projects", "_template"))
+	info, err := os.Stat(filepath.Join(dir, "project-spine"))
 	return err == nil && info.IsDir()
 }
 

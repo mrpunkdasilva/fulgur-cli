@@ -52,7 +52,7 @@ Supported MCP methods: `initialize` (protocol `2024-11-05`), `notifications/init
 | `opala_check_secrets` | Scan for `.env` leaks & hardcoded tokens | *(optional `target`)* |
 | `opala_check_doctor` | Audit specs, `[to confirm]`, Writerside XML/TOC & Git health | `project` |
 | `opala_fleet_audit` | Multi-gate audit across all active projects under `projects/` | — |
-| `opala_new_project` | Scaffold client project from `_template` | `slug`, `name` |
+| `opala_new_project` | Scaffold client project from `project-spine` | `slug`, `name` |
 | `opala_new_feature` | Scaffold Ametista-only MVVM feature | `target`, `name` |
 | `opala_new_api_module` | Scaffold Clean Architecture API module | `target`, `name` |
 | `opala_new_sprint` | Create next `sprint-XX.md` & `retro-XX.md` | `project` |

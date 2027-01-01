@@ -230,7 +230,7 @@ func (s *Server) registerTools() {
 
 	s.addTool(toolSpec{
 		Name:        "opala_new_project",
-		Description: "Scaffold a new client project from projects/_template with stack pruning and placeholder substitution.",
+		Description: "Scaffold a new client project from project-spine with stack pruning and placeholder substitution.",
 		InputSchema: schema(map[string]any{
 			"slug":      prop("string", "Directory name in kebab-case"),
 			"name":      prop("string", "Human-readable project name"),

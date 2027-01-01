@@ -77,7 +77,7 @@ var (
 	adrFileRe    = regexp.MustCompile(`^adr-([0-9]+)-.*\.md$`)
 )
 
-// NewProject scaffolds a new client project from projects/_template.
+// NewProject scaffolds a new client project from project-spine.
 func NewProject(opts ProjectOptions) (string, error) {
 	if opts.Slug == "" || opts.Name == "" {
 		return "", errors.New("slug and name are required")
@@ -113,7 +113,7 @@ func NewProject(opts ProjectOptions) (string, error) {
 		return dest, nil
 	}
 
-	templateDir := filepath.Join(opts.Root, "projects", "_template")
+	templateDir := filepath.Join(opts.Root, "project-spine")
 	if err := copyDir(templateDir, dest); err != nil {
 		return "", err
 	}
