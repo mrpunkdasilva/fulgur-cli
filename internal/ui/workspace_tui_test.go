@@ -13,7 +13,7 @@ func TestWorkspaceTopBarSquadDrillDownAndProjectPicker(t *testing.T) {
 	m.projIdx = 1
 	m.project = "hotel-gold-park"
 
-	u, _ := m.Update(tea.WindowSizeMsg{Width: 132, Height: 30})
+	u, _ := m.Update(tea.WindowSizeMsg{Width: 132, Height: 34})
 	m = u.(WorkspaceModel)
 
 	// Level 1 default: Squads list
@@ -21,22 +21,24 @@ func TestWorkspaceTopBarSquadDrillDownAndProjectPicker(t *testing.T) {
 	if !strings.Contains(view, "hotel-gold-park") || !strings.Contains(view, "(2/3)") {
 		t.Fatalf("expected top bar to show active project and counter (2/3), got:\n%s", view)
 	}
-	if !strings.Contains(view, "SQUADS (5)") {
-		t.Fatalf("expected SQUADS (5) list on initial view, got:\n%s", view)
+	if !strings.Contains(view, "SQUADS (9)") {
+		t.Fatalf("expected SQUADS (9) list on initial view, got:\n%s", view)
 	}
-	for _, sq := range []string{"Squad Mass Effect", "Squad Zelda", "Squad Matrix", "Squad Ghost in the Shell", "Squad Avatar"} {
+	for _, sq := range []string{"Thoryn", "Velyr", "Sylmar", "Noryn", "Vyrgard", "Eldyr", "Myrhold", "Lyrven", "Kyran"} {
 		if !strings.Contains(view, sq) {
-			t.Fatalf("expected squad %q in Squads list, got:\n%s", sq, view)
+			t.Fatalf("expected territory %q in Squads list, got:\n%s", sq, view)
 		}
 	}
 
-	// Move down to Squad Zelda and press Enter to drill in
+	// Move down to Velyr (idx 1 -> 2) then Sylmar (idx 2 -> 3) and press Enter to drill in
+	u, _ = m.Update(tea.KeyMsg{Type: tea.KeyDown})
+	m = u.(WorkspaceModel)
 	u, _ = m.Update(tea.KeyMsg{Type: tea.KeyDown})
 	m = u.(WorkspaceModel)
 	u, _ = m.Update(tea.KeyMsg{Type: tea.KeyEnter})
 	m = u.(WorkspaceModel)
-	if !m.inSquad || m.activeSquadName() != "Squad Zelda" || m.members[m.selectedMemberIndex()].Name != "Kvothe" {
-		t.Fatalf("expected drill-down into Squad Zelda -> Kvothe, got inSquad=%v squad=%q", m.inSquad, m.activeSquadName())
+	if !m.inSquad || m.activeSquadName() != "Sylmar" || m.members[m.selectedMemberIndex()].Name != "Kvothe" {
+		t.Fatalf("expected drill-down into Sylmar -> Kvothe, got inSquad=%v squad=%q", m.inSquad, m.activeSquadName())
 	}
 	if !strings.Contains(m.View(), "Voltar") {
 		t.Fatalf("expected Back/Voltar hint inside squad view")
